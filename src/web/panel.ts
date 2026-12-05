@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import express, { type Express, type Request, type Response } from 'express';
 import { config } from '../config.js';
@@ -232,7 +233,7 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
   });
 
   // As fotos das histórias moram ao lado do index.html.
-  app.use('/img', express.static(new URL('./img', import.meta.url).pathname, { maxAge: '1h' }));
+  app.use('/img', express.static(fileURLToPath(new URL('./img', import.meta.url)), { maxAge: '1h' }));
 
   app.get('/api/pessoas', (_req: Request, res: Response) => {
     res.json({ total: pessoas.length, pessoas });
