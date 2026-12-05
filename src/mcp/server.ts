@@ -1,0 +1,172 @@
+import { timingSafeEqual } from 'node:crypto';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import { z } from 'zod';
+import type { Nucleo } from '../core.js';
+import { registrarPainelWeb } from '../web/panel.js';
+
+/**
+ * Servidor MCP no mesmo processo do bot, por HTTP (Streamable HTTP, sem sessão).
+ * Assim um agente (Claude, um painel, outro sistema) consulta as regras, vê a fila
+ * humana e responde o gerador pelo mesmo número de WhatsApp.
+ *
+ * De propósito NÃO existe ferramenta para escolher o catador ou distribuir carga:
+ * essa decisão mexe na renda de uma pessoa e fica com o coordenador da cooperativa.
+ */
+
+export interface Envio {
+  conectado: boolean;
+  numero: string | null;
+  ultimoQr?: string | null;
+  enviar(jid: string, texto: string): Promise<void>;
+}
+
+const json = (dados: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(dados, null, 2) }] });
+const erro = (mensagem: string) => ({ content: [{ type: 'text' as const, text: mensagem }], isError: true });
+
+export function criarServidorMcp(nucleo: Nucleo, whatsapp: Envio): McpServer {
+  const { store, base, responder } = nucleo;
+  const server = new McpServer({ name: 'nucleo-reciclagem', version: '0.1.0' });
+
+  server.registerTool(
+    'consultar_regras',
+    {
+      title: 'Consultar regras de separação',
+      description: 'Busca na base de regras de separação de recicláveis. Devolve as regras com id, texto e fonte.',
+      inputSchema: { pergunta: z.string().min(2).describe('Dúvida em linguagem natural') },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ pergunta }) =>
+      json(base.buscar(pergunta).map(({ regra, pontos }) => ({ id: regra.id, titulo: regra.titulo, texto: regra.texto, fonte: regra.fonte, pontos }))),
+  );
+
+  server.registerTool(
+    'responder_duvida',
+    {
+      title: 'Responder dúvida com fonte',
+      description:
+        'Roda a mesma resposta que o bot dá no WhatsApp. Se não houver regra que sustente a resposta, devolve tipo "humano" em vez de responder.',
+      inputSchema: { pergunta: z.string().min(2) },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ pergunta }) => json(await responder(pergunta)),
+  );
+
+  server.registerTool(
+    'listar_fila_humana',
+    {
+      title: 'Listar fila humana',
+      description: 'Atendimentos que a IA não respondeu (sem fonte) ou que o gerador pediu para falar com uma pessoa.',
+      inputSchema: { status: z.enum(['aberto', 'encerrado']).optional() },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ status }) => json(store.listarAtendimentos(status ?? 'aberto')),
+  );
+
+  server.registerTool(
+    'responder_fila_humana',
+    {
+      title: 'Responder atendimento da fila humana',
+      description:
+        'Envia a resposta de uma pessoa da cooperativa ao gerador pelo WhatsApp. Com encerrar=true, fecha o atendimento e devolve o gerador ao menu do bot.',
+      inputSchema: {
+        id: z.string().describe('Id do atendimento, ex.: AT-00001'),
+        mensagem: z.string().min(1),
+        encerrar: z.boolean().default(false),
+      },
+    },
+    async ({ id, mensagem, encerrar }) => {
+      const at = store.atendimento(id);
+      if (!at) return erro(`Atendimento ${id} não existe.`);
+      if (at.status === 'encerrado') return erro(`Atendimento ${id} já foi encerrado.`);
+      try {
+        await whatsapp.enviar(at.jid, mensagem);
+      } catch (e) {
+        return erro(`Não foi possível enviar: ${(e as Error).message}`);
+      }
+      store.registrarNoAtendimento(id, 'atendente', mensagem);
+      if (encerrar) {
+        store.encerrarAtendimento(id);
+        store.atualizarContato(at.jid, { estado: 'menu', atendimentoAberto: undefined });
+        await whatsapp.enviar(at.jid, 'Se precisar de mais alguma coisa, digite *menu*.').catch(() => undefined);
+      }
+      return json({ enviado: true, encerrado: encerrar });
+    },
+  );
+
+  server.registerTool(
+    'listar_retiradas',
+    {
+      title: 'Listar pedidos de retirada',
+      description: 'Pedidos de retirada feitos pelos geradores. A atribuição a um catador é feita pelo coordenador, fora daqui.',
+      inputSchema: { status: z.enum(['aguardando_coordenador', 'atribuida', 'concluida', 'cancelada']).optional() },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ status }) => json(store.listarRetiradas(status)),
+  );
+
+  server.registerTool(
+    'status_whatsapp',
+    {
+      title: 'Status do WhatsApp',
+      description: 'Diz se o número da cooperativa está conectado.',
+      annotations: { readOnlyHint: true },
+    },
+    async () => json({ conectado: whatsapp.conectado, numero: whatsapp.numero }),
+  );
+
+  return server;
+}
+
+function exigirToken(token: string) {
+  const esperado = Buffer.from(`Bearer ${token}`);
+  return (req: Request, res: Response, next: NextFunction) => {
+    const recebido = Buffer.from(req.headers.authorization ?? '');
+    if (!token || recebido.length !== esperado.length || !timingSafeEqual(recebido, esperado)) {
+      res.status(401).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Não autorizado' }, id: null });
+      return;
+    }
+    next();
+  };
+}
+
+export function iniciarHttpMcp(nucleo: Nucleo, whatsapp: Envio, porta: number, token: string) {
+  const app = express();
+  app.use(express.json({ limit: '10mb' }));
+
+  registrarPainelWeb(app, nucleo, whatsapp);
+
+  app.get('/saude', (_req, res) => {
+    res.json({ ok: true, whatsapp: whatsapp.conectado });
+  });
+
+  app.post('/mcp', exigirToken(token), async (req, res) => {
+    // Sem sessão: um servidor e um transporte por requisição.
+    const server = criarServidorMcp(nucleo, whatsapp);
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+    res.on('close', () => {
+      void transport.close();
+      void server.close();
+    });
+    try {
+      await server.connect(transport);
+      await transport.handleRequest(req, res, req.body);
+    } catch (e) {
+      if (!res.headersSent) {
+        res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: (e as Error).message }, id: null });
+      }
+    }
+  });
+
+  const metodoNaoPermitido = (_req: Request, res: Response) => {
+    res.status(405).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Use POST' }, id: null });
+  };
+  app.get('/mcp', metodoNaoPermitido);
+  app.delete('/mcp', metodoNaoPermitido);
+
+  return app.listen(porta, () => {
+    console.log(`Painel web em http://localhost:${porta}`);
+    console.log(`MCP em http://localhost:${porta}/mcp`);
+  });
+}

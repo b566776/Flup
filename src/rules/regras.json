@@ -1,0 +1,89 @@
+{
+  "aviso": "BASE DE EXEMPLO para o protótipo. Antes de usar com pessoas reais, substituir cada regra pelo texto oficial do SLU-DF e pôr o link da página em 'fonte'.",
+  "regras": [
+    {
+      "id": "R01",
+      "titulo": "Embalagem suja de comida",
+      "palavras": ["embalagem", "suja", "comida", "gordura", "lavar", "enxaguar", "pote", "marmita", "iogurte", "molho"],
+      "texto": "Embalagens com resto de comida devem ser esvaziadas e enxaguadas rapidamente antes de ir para o saco de recicláveis. Não precisa lavar com sabão. Embalagem com comida dentro contamina o saco inteiro e vira rejeito.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R02",
+      "titulo": "Caixa de pizza",
+      "palavras": ["caixa", "pizza", "papelao", "engordurada", "gordura", "queijo"],
+      "texto": "A parte limpa da caixa de pizza vai para os recicláveis. A parte engordurada ou com queijo grudado é rejeito e vai para o lixo comum.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R03",
+      "titulo": "Papel higiênico, guardanapo e lenço usados",
+      "palavras": ["papel", "higienico", "guardanapo", "lenco", "toalha", "usado", "fralda", "absorvente"],
+      "texto": "Papel higiênico, guardanapo, lenço de papel, papel-toalha usados, fraldas e absorventes não são recicláveis. Vão para o lixo comum.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R04",
+      "titulo": "Vidro",
+      "palavras": ["vidro", "garrafa", "pote", "quebrado", "cacos", "frasco", "conserva"],
+      "texto": "Garrafas e potes de vidro são recicláveis, vazios e sem tampa. Vidro quebrado deve ser embrulhado em jornal ou caixa e identificado, para não ferir quem coleta. Espelho, cristal, cerâmica e vidro de janela não vão com o vidro reciclável.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R05",
+      "titulo": "Isopor",
+      "palavras": ["isopor", "bandeja", "eps", "espuma", "copo"],
+      "texto": "Isopor limpo (bandejas, protetores de eletrodoméstico) pode ir para os recicláveis. Bandeja de isopor com sangue de carne ou resto de comida deve ser enxaguada; se não der para limpar, é rejeito.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R06",
+      "titulo": "Pilhas, baterias e lâmpadas",
+      "palavras": ["pilha", "bateria", "lampada", "celular", "fluorescente", "led", "eletronico"],
+      "texto": "Pilhas, baterias, lâmpadas e eletrônicos não vão na coleta seletiva comum. Devem ser levados a pontos de entrega de logística reversa, como lojas e supermercados que recebem esses itens.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R07",
+      "titulo": "Óleo de cozinha",
+      "palavras": ["oleo", "cozinha", "fritura", "gordura", "pia"],
+      "texto": "Óleo de cozinha usado não vai no saco de recicláveis nem na pia. Guarde em garrafa PET fechada e leve a um ponto de coleta de óleo.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R08",
+      "titulo": "Caixa de leite e suco (longa vida)",
+      "palavras": ["caixa", "leite", "suco", "longa", "vida", "tetra", "pak", "caixinha"],
+      "texto": "Caixas longa vida de leite e suco são recicláveis. Esvazie, enxágue rapidamente e amasse para ocupar menos espaço.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R09",
+      "titulo": "Sacolas e filmes plásticos",
+      "palavras": ["sacola", "sacolinha", "plastico", "filme", "saco", "embalagem", "mercado"],
+      "texto": "Sacolas e filmes plásticos limpos são recicláveis. Junte várias dentro de uma só para não se espalharem. Plástico sujo de comida ou terra é rejeito.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R10",
+      "titulo": "Embalagem metalizada",
+      "palavras": ["metalizada", "salgadinho", "biscoito", "bolacha", "cafe", "brilhante", "aluminizada"],
+      "texto": "Embalagens metalizadas (salgadinho, biscoito, café) têm baixa reciclagem e muitas cooperativas não aceitam. Na dúvida, confirme com a cooperativa da sua região antes de separar.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R11",
+      "titulo": "Latas e metais",
+      "palavras": ["lata", "latinha", "aluminio", "metal", "aco", "tampa", "refrigerante", "cerveja", "sardinha"],
+      "texto": "Latas de alumínio e de aço são recicláveis. Esvazie e, se tiver resto de comida, enxágue. Tampas metálicas podem ir junto.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    },
+    {
+      "id": "R12",
+      "titulo": "Papel e papelão",
+      "palavras": ["papel", "papelao", "caixa", "jornal", "revista", "folha", "molhado"],
+      "texto": "Papel e papelão secos e limpos são recicláveis. Desmonte as caixas. Papel molhado, engordurado ou plastificado é rejeito.",
+      "fonte": "Base de exemplo do protótipo (substituir pela regra oficial do SLU-DF)"
+    }
+  ]
+}
