@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +7,9 @@ import { config } from '../config.js';
 import type { Nucleo } from '../core.js';
 import { atender } from '../flows/gerador.js';
 import type { Envio } from '../mcp/server.js';
-import { parteDoGerador } from '../rastreio.js';
+import { carregarEmbalagens, carregarPontos } from '../pontos.js';
+import { avisoDoLote, geradoresDoLote, peso, trilha } from '../rastreio.js';
+import { ErroDeRegra, etapasDoMaterial, RESINAS, type Lote, type Resina } from '../store.js';
 
 const require = createRequire(import.meta.url);
 const QRCode = require('qrcode-terminal/vendor/QRCode') as new (
@@ -71,6 +74,36 @@ const pessoas: Pessoa[] = (() => {
   }
 })();
 
+interface ItemCatalogo {
+  id: string;
+  nome: string;
+  fabricante: string;
+  categoria: string;
+  material: string;
+  descricao: string;
+  pesoKgPorUnidade: number;
+  foto: string;
+  fotoFonte: string;
+  fotoAutor: string;
+  fotoLicenca: string;
+}
+
+/** Catálogo de onde sai o produto quando um bag vira item do marketplace. */
+const catalogo: ItemCatalogo[] = (() => {
+  try {
+    return (JSON.parse(readFileSync(new URL('../data/produtos.json', import.meta.url), 'utf8')) as { produtos: ItemCatalogo[] }).produtos;
+  } catch {
+    return [];
+  }
+})();
+
+const pontos = carregarPontos();
+const embalagens = carregarEmbalagens();
+const COOPERATIVA = 'Cooperativa Giro · Ceilândia';
+
+/** Tag RFID nova para um bag. No piloto vem do leitor; aqui é gerada para a demonstração. */
+const novaTag = () => `E280-1160-${randomBytes(2).toString('hex').toUpperCase()}-${randomBytes(2).toString('hex').toUpperCase()}`;
+
 const MESES_CURTOS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 
 /** Chave AAAA-MM de uma data ISO, sem depender de fuso. */
@@ -111,6 +144,58 @@ function qrParaSvg(texto: string): string {
 
 export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio): void {
   const htmlPath = new URL('./index.html', import.meta.url);
+  const { store } = nucleo;
+
+  /**
+   * Manda um aviso ao gerador pelo canal certo. Simulador: aparece no chat do navegador.
+   * Contato de exemplo (@exemplo.local): não é ninguém, não manda nada.
+   */
+  async function notificar(jid: string, texto: string): Promise<'enviado' | 'simulado' | 'exemplo' | 'falha'> {
+    if (ehSimulado(jid)) {
+      obterHistorico(jid).push({ de: 'bot', texto, em: new Date().toISOString() });
+      return 'simulado';
+    }
+    if (jid.endsWith('@exemplo.local')) return 'exemplo';
+    try {
+      await whatsapp.enviar(jid, texto);
+      return 'enviado';
+    } catch {
+      return 'falha';
+    }
+  }
+
+  /** Avisa todo mundo que tem material no bag, cada um com os próprios protocolos. */
+  async function avisarLote(lote: Lote, marco: 'triagem' | 'pellet' | 'destino') {
+    const conta = { enviado: 0, simulado: 0, exemplo: 0, falha: 0 };
+    const produtos = store.produtosDoLote(lote.id);
+    for (const [jid, seus] of geradoresDoLote(store, lote)) {
+      const texto = avisoDoLote(lote, marco, seus, produtos);
+      if (texto) conta[await notificar(jid, texto)]++;
+    }
+    return conta;
+  }
+
+  /** Erro de regra vira 409 com a mensagem; o resto é erro de verdade. */
+  const tratar =
+    (fn: (req: Request, res: Response) => Promise<void> | void) =>
+    async (req: Request, res: Response) => {
+      try {
+        await fn(req, res);
+      } catch (e) {
+        if (e instanceof ErroDeRegra) res.status(409).json({ erro: e.message });
+        else res.status(500).json({ erro: (e as Error).message });
+      }
+    };
+
+  const resumoLote = (l: Lote) => {
+    const feitas = (l.eventos ?? []).length;
+    return {
+      ...l,
+      geradores: geradoresDoLote(store, l).size,
+      proximaEtapa:
+        l.destino || l.status === 'em_triagem' || l.processo === 'entrada_saida' ? null : (etapasDoMaterial(l.material)[feitas] ?? null),
+    };
+  };
 
   app.get('/', (_req: Request, res: Response) => {
     const html = readFileSync(htmlPath, 'utf8');
@@ -259,88 +344,224 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
   });
 
   app.get('/api/lotes', (_req: Request, res: Response) => {
-    res.json({ total: nucleo.store.listarLotes().length, lotes: nucleo.store.listarLotes() });
+    const lotes = [...store.listarLotes()].reverse().map(resumoLote);
+    res.json({ total: lotes.length, lotes });
   });
 
-  /** A cadeia inteira de um protocolo: o que o gerador entregou e no que isso virou. */
+  /** A cadeia inteira de um protocolo (RT- ou DC-): o que entrou e no que virou. */
   app.get('/api/rastrear', (req: Request, res: Response) => {
     const protocolo = String(req.query.protocolo ?? '').trim().toUpperCase();
     if (!protocolo) {
-      res.status(400).json({ erro: 'Informe o protocolo, ex.: RT-00001.' });
+      res.status(400).json({ erro: 'Informe o protocolo, ex.: RT-00001 ou DC-00001.' });
       return;
     }
-
-    const retirada = nucleo.store.retirada(protocolo);
-    if (!retirada) {
+    const t = trilha(store, protocolo, pontos);
+    if (!t) {
       res.status(404).json({ erro: `Protocolo ${protocolo} não encontrado.` });
       return;
     }
+    res.json(t);
+  });
 
-    const lote = retirada.lote ? nucleo.store.lote(retirada.lote) : undefined;
-    const produtos = lote ? nucleo.store.produtosDoLote(lote.id) : [];
+  // ---------- COOPERATIVA: COLETA, BAG, ETAPAS, DESTINO ----------
 
-    const meuPeso = retirada.pesoKg ?? 0;
+  /** O coordenador registra a coleta com o peso da balança. O gerador é avisado. */
+  app.post(
+    '/api/retiradas/:protocolo/coleta',
+    tratar(async (req, res) => {
+      const r = store.registrarColeta(String(req.params.protocolo).toUpperCase(), Number(req.body?.pesoKg));
+      const aviso = await notificar(
+        r.jid,
+        `Recolhemos seu material (*${r.protocolo}*): ${peso(r.pesoKg!)} na balança do galpão. Para acompanhar o caminho dele, digite *acompanhar*.`,
+      );
+      res.json({ retirada: r, aviso });
+    }),
+  );
 
+  /** Na esteira: a retirada entra no bag aberto do material (e da resina, se for plástico). */
+  app.post(
+    '/api/retiradas/:protocolo/triagem',
+    tratar(async (req, res) => {
+      const r = store.retirada(String(req.params.protocolo).toUpperCase());
+      if (!r) throw new ErroDeRegra('Protocolo não encontrado.');
+      const resina = r.tipo === 'Plástico' ? (String(req.body?.resina ?? 'PET').toUpperCase() as Resina) : undefined;
+      if (resina && !RESINAS.includes(resina)) throw new ErroDeRegra(`Resina inválida. Use: ${RESINAS.join(', ')}.`);
+      const lote =
+        store.loteAberto(r.tipo, resina) ??
+        store.abrirLote({ material: r.tipo, resina, cooperativa: COOPERATIVA, processo: 'completo', tag: novaTag() });
+      res.json({ lote: resumoLote(store.colocarRetiradaNoLote(r.protocolo, lote.id)) });
+    }),
+  );
+
+  /** Próxima etapa do bag (lê a tag e avança). Avisa no fechamento e no pellet. */
+  app.post(
+    '/api/lotes/:id/eventos',
+    tratar(async (req, res) => {
+      const id = String(req.params.id).toUpperCase();
+      const atual = store.lote(id);
+      if (!atual) throw new ErroDeRegra(`Bag ${id} não encontrado.`);
+      if (atual.processo === 'entrada_saida') {
+        const lote = store.fecharLote(id);
+        res.json({ lote: resumoLote(lote), avisos: await avisarLote(lote, 'triagem') });
+        return;
+      }
+      const etapa = req.body?.etapa ?? etapasDoMaterial(atual.material)[(atual.eventos ?? []).length];
+      const detalhe = typeof req.body?.detalhe === 'string' ? req.body.detalhe.slice(0, 200) : undefined;
+      // O pellet vai para um bag novo, com outra tag.
+      const tag = etapa === 'pellet' ? novaTag() : undefined;
+      const lote = store.registrarEvento(id, etapa, { detalhe, tag });
+      const avisos = etapa === 'triagem' || etapa === 'pellet' ? await avisarLote(lote, etapa) : null;
+      res.json({ lote: resumoLote(lote), avisos });
+    }),
+  );
+
+  /** Destino final: produto local, venda para indústria (com UF) ou aterro. Todos são avisados. */
+  app.post(
+    '/api/lotes/:id/destino',
+    tratar(async (req, res) => {
+      const id = String(req.params.id).toUpperCase();
+      const tipo = req.body?.tipo;
+      if (!['marketplace', 'industria', 'aterro'].includes(tipo)) throw new ErroDeRegra('Destino deve ser marketplace, industria ou aterro.');
+
+      if (tipo === 'marketplace') {
+        const item = catalogo.find((c) => c.id === req.body?.catalogo);
+        const lote = store.lote(id);
+        if (!item) throw new ErroDeRegra('Escolha um produto do catálogo.');
+        if (!lote) throw new ErroDeRegra(`Bag ${id} não encontrado.`);
+        const unidades = Math.floor(lote.pesoKg / item.pesoKgPorUnidade);
+        if (unidades < 1) {
+          throw new ErroDeRegra(`O bag tem ${peso(lote.pesoKg)} e cada ${item.nome} usa ${peso(item.pesoKgPorUnidade)}.`);
+        }
+        store.definirDestino(id, { tipo: 'marketplace', empresa: item.fabricante, uf: 'DF' });
+        store.criarProduto({
+          nome: item.nome,
+          fabricante: item.fabricante,
+          categoria: item.categoria,
+          material: lote.material,
+          descricao: item.descricao,
+          foto: item.foto,
+          fotoFonte: item.fotoFonte,
+          fotoAutor: item.fotoAutor,
+          fotoLicenca: item.fotoLicenca,
+          lotes: [id],
+          pesoKgUsado: Math.round(unidades * item.pesoKgPorUnidade * 100) / 100,
+          unidades,
+        });
+      } else {
+        store.definirDestino(id, {
+          tipo,
+          empresa: typeof req.body?.empresa === 'string' ? req.body.empresa.slice(0, 80) : undefined,
+          uf: typeof req.body?.uf === 'string' ? req.body.uf.slice(0, 2) : undefined,
+          motivo: typeof req.body?.motivo === 'string' ? req.body.motivo.slice(0, 200) : undefined,
+        });
+      }
+      const lote = store.lote(id)!;
+      res.json({ lote: resumoLote(lote), produtos: store.produtosDoLote(id), avisos: await avisarLote(lote, 'destino') });
+    }),
+  );
+
+  /** Reenvia o aviso de produto. Útil quando o WhatsApp estava desconectado na hora. */
+  app.post(
+    '/api/produtos/:id/avisar',
+    tratar(async (req, res) => {
+      const produto = store.produto(String(req.params.id ?? ''));
+      if (!produto) {
+        res.status(404).json({ erro: 'Produto não encontrado.' });
+        return;
+      }
+      const conta = { enviado: 0, simulado: 0, exemplo: 0, falha: 0 };
+      let geradores = 0;
+      for (const loteId of produto.lotes) {
+        const lote = store.lote(loteId);
+        if (!lote) continue;
+        for (const [jid, seus] of geradoresDoLote(store, lote)) {
+          geradores++;
+          const texto = `Boa notícia! O material que você separou (${seus.join(', ')}) virou *${produto.nome}*, de ${produto.fabricante}. Veja no marketplace da cooperativa.`;
+          conta[await notificar(jid, texto)]++;
+        }
+      }
+      res.json({ produto: produto.id, geradores, ...conta, enviados: conta.enviado + conta.simulado, falhas: conta.falha });
+    }),
+  );
+
+  /** Catálogo disponível para virar produto, com o peso de cada unidade. */
+  app.get('/api/catalogo', (_req: Request, res: Response) => {
+    res.json({ itens: catalogo.map(({ id, nome, fabricante, material, pesoKgPorUnidade, foto }) => ({ id, nome, fabricante, material, pesoKgPorUnidade, foto })) });
+  });
+
+  // ---------- PONTOS DE ENTREGA ----------
+
+  app.get('/api/pontos', (_req: Request, res: Response) => {
+    const numero = whatsapp.numero?.replace(/\D/g, '');
     res.json({
-      protocolo,
-      etapas: [
-        { etapa: 'entregue', titulo: 'Você pediu a retirada', em: retirada.criadoEm, detalhe: `${retirada.tipo} · ${retirada.volume}`, feito: true },
-        { etapa: 'recolhido', titulo: 'A cooperativa recolheu e pesou', em: retirada.concluidaEm ?? null, detalhe: retirada.pesoKg ? `${retirada.pesoKg} kg na balança do galpão` : 'aguardando pesagem', feito: retirada.status === 'concluida' },
-        { etapa: 'enfardado', titulo: 'Entrou no fardo', em: lote?.criadoEm ?? null, detalhe: lote ? `${lote.id} · ${lote.pesoKg} kg de ${lote.material}` : 'ainda não enfardado', feito: Boolean(lote) },
-        { etapa: 'industrializado', titulo: 'Virou matéria-prima', em: lote?.industrializadoEm ?? null, detalhe: lote?.status === 'industrializado' ? 'lote industrializado' : 'aguardando a indústria', feito: lote?.status === 'industrializado' },
-        { etapa: 'produto', titulo: 'Virou produto novo', em: produtos[0]?.criadoEm ?? null, detalhe: produtos.length ? produtos.map((p) => p.nome).join(', ') : 'ainda não', feito: produtos.length > 0 },
-      ],
-      retirada,
-      lote: lote ?? null,
-      produtos: produtos.map((p) => {
-        const parte = parteDoGerador(meuPeso, p, (id) => nucleo.store.lote(id)?.pesoKg);
-        return { ...p, entradaTotalKg: parte.entradaTotalKg, suaParteKg: parte.suaParteKg, suaParteTexto: parte.suaParteTexto };
+      pontos: pontos.map((p) => {
+        // O QR abre o WhatsApp da cooperativa com a mensagem pronta. Sem número pareado, só o texto.
+        const texto = `DESCARTE ${p.id}`;
+        const conteudo = numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}` : texto;
+        const descartes = store.listarDescartes(p.id);
+        return {
+          ...p,
+          qrConteudo: conteudo,
+          qrSvg: qrParaSvg(conteudo),
+          qrComNumero: Boolean(numero),
+          pendentes: descartes.filter((d) => !d.lote).length,
+          gramasPendentes: descartes.filter((d) => !d.lote).reduce((t, d) => t + (d.gramas ?? 0), 0),
+          total: descartes.length,
+        };
       }),
+      embalagens,
     });
   });
 
-  /** Avisa pelo WhatsApp os geradores cujo material virou este produto. É o laço que fecha o ciclo. */
-  app.post('/api/produtos/:id/avisar', async (req: Request, res: Response) => {
-    const produto = nucleo.store.produto(String(req.params.id ?? ''));
-    if (!produto) {
-      res.status(404).json({ erro: 'Produto não encontrado.' });
-      return;
-    }
-
-    const protocolos = produto.lotes.flatMap((id) => nucleo.store.lote(id)?.protocolos ?? []);
-    const porJid = new Map<string, string[]>();
-    for (const pr of protocolos) {
-      const r = nucleo.store.retirada(pr);
-      if (!r) continue;
-      porJid.set(r.jid, [...(porJid.get(r.jid) ?? []), pr]);
-    }
-
-    let enviados = 0;
-    const falhas: string[] = [];
-    for (const [jid, seus] of porJid) {
-      const texto = [
-        `Boa notícia! O material que você separou virou *${produto.nome}*.`,
-        '',
-        `Fabricante: ${produto.fabricante}`,
-        `Seus pedidos neste lote: ${seus.join(', ')}`,
-        '',
-        'Obrigado por separar direito — é isso que faz o material valer.',
-      ].join('\n');
-
-      if (ehSimulado(jid)) {
-        obterHistorico(jid).push({ de: 'bot', texto, em: new Date().toISOString() });
-        enviados++;
-        continue;
+  /** A cooperativa lê a tag do container e recolhe: o conteúdo entra no bag aberto da resina. */
+  app.post(
+    '/api/pontos/:id/coleta',
+    tratar(async (req, res) => {
+      const ponto = pontos.find((p) => p.id === String(req.params.id).toUpperCase());
+      if (!ponto) throw new ErroDeRegra('Ponto de entrega não encontrado.');
+      const lote =
+        store.loteAberto(ponto.material, ponto.resina) ??
+        store.abrirLote({ material: ponto.material, resina: ponto.resina, cooperativa: ponto.cooperativa, processo: 'completo', tag: novaTag() });
+      const recolhidos = store.coletarPonto(ponto.id, Number(req.body?.pesoKg), lote.id);
+      const atualizado = store.lote(lote.id)!;
+      const conta = { enviado: 0, simulado: 0, exemplo: 0, falha: 0 };
+      const porJid = new Map<string, string[]>();
+      for (const d of recolhidos) porJid.set(d.jid, [...(porJid.get(d.jid) ?? []), d.protocolo]);
+      for (const [jid, seus] of porJid) {
+        const texto =
+          `A cooperativa recolheu o container *${ponto.nome}* (tag ${ponto.tag}). ` +
+          `Seu descarte (${seus.join(', ')}) está no bag *${atualizado.id}* de ${atualizado.resina}, que já tem ${peso(atualizado.pesoKg)}. Digite *acompanhar* para ver o caminho.`;
+        conta[await notificar(jid, texto)]++;
       }
-      try {
-        await whatsapp.enviar(jid, texto);
-        enviados++;
-      } catch (e) {
-        falhas.push(`${jid}: ${(e as Error).message}`);
+      res.json({ lote: resumoLote(atualizado), recolhidos: recolhidos.length, avisos: conta });
+    }),
+  );
+
+  /**
+   * Para onde foi o material, em kg. É o número que sustenta a conversa de política pública:
+   * quanto virou produto no DF, quanto saiu do DF, quanto foi para o aterro.
+   */
+  app.get('/api/destinos', (_req: Request, res: Response) => {
+    const kg = { produtoDf: 0, industriaDf: 0, foraDf: 0, aterro: 0, emProcessamento: 0 };
+    const porUf = new Map<string, number>();
+    for (const l of store.listarLotes()) {
+      const d = l.destino;
+      if (!d) kg.emProcessamento += l.pesoKg;
+      else if (d.tipo === 'aterro') kg.aterro += l.pesoKg;
+      else if (d.tipo === 'marketplace') kg.produtoDf += l.pesoKg;
+      else if (d.uf === 'DF') kg.industriaDf += l.pesoKg;
+      else {
+        kg.foraDf += l.pesoKg;
+        porUf.set(d.uf ?? '?', (porUf.get(d.uf ?? '?') ?? 0) + l.pesoKg);
       }
     }
-
-    res.json({ produto: produto.id, geradores: porJid.size, enviados, falhas });
+    const comDestino = kg.produtoDf + kg.industriaDf + kg.foraDf + kg.aterro;
+    const arred = (n: number) => Math.round(n);
+    res.json({
+      kg: Object.fromEntries(Object.entries(kg).map(([k, v]) => [k, arred(v)])),
+      comDestinoKg: arred(comDestino),
+      foraPorUf: [...porUf.entries()].map(([uf, v]) => ({ uf, kg: arred(v) })).sort((a, b) => b.kg - a.kg),
+    });
   });
 
   app.get('/api/metricas', (_req: Request, res: Response) => {
@@ -402,6 +623,9 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
     const jid = typeof req.body?.jid === 'string' && req.body.jid.trim() ? req.body.jid.trim() : 'simulador@web.local';
     const texto = typeof req.body?.texto === 'string' ? req.body.texto.trim() : '';
     const imagemDataUrl = typeof req.body?.imagemDataUrl === 'string' ? req.body.imagemDataUrl : '';
+    const lat = Number(req.body?.local?.lat);
+    const lng = Number(req.body?.local?.lng);
+    const local = Number.isFinite(lat) && Number.isFinite(lng) && req.body?.local ? { lat, lng } : undefined;
 
     let imagem: { buffer: Buffer; mime: string } | undefined;
     if (imagemDataUrl) {
@@ -411,21 +635,21 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
       }
     }
 
-    if (!texto && !imagem) {
-      res.status(400).json({ erro: 'Envie um texto ou uma imagem.' });
+    if (!texto && !imagem && !local) {
+      res.status(400).json({ erro: 'Envie um texto, uma imagem ou uma localização.' });
       return;
     }
 
     const hist = obterHistorico(jid);
     hist.push({
       de: 'gerador',
-      texto: texto || (imagem ? '[Foto enviada]' : ''),
+      texto: texto || (imagem ? '[Foto enviada]' : local ? `[Localização] ${lat.toFixed(5)}, ${lng.toFixed(5)}` : ''),
       imagem: imagemDataUrl || undefined,
       em: new Date().toISOString(),
     });
 
     try {
-      const respostas = await atender({ jid, texto: texto || undefined, imagem }, nucleo.deps);
+      const respostas = await atender({ jid, texto: texto || undefined, imagem, local }, nucleo.deps);
       for (const r of respostas) {
         hist.push({ de: 'bot', texto: r, em: new Date().toISOString() });
       }

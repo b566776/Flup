@@ -4,7 +4,10 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import type { Nucleo } from '../core.js';
-import { parteDoGerador } from '../rastreio.js';
+import { carregarPontos } from '../pontos.js';
+import { trilha } from '../rastreio.js';
+
+const pontos = carregarPontos();
 import { registrarPainelWeb } from '../web/panel.js';
 
 /**
@@ -125,27 +128,15 @@ export function criarServidorMcp(nucleo: Nucleo, whatsapp: Envio): McpServer {
         'A cadeia de um protocolo: o que o gerador entregou, em que fardo entrou e em que produto virou. ' +
         'Devolve também quantos quilos dele entraram em cada produto. Só diz o que está registrado: ' +
         'o que ainda não aconteceu volta como etapa não feita, sem estimativa.',
-      inputSchema: { protocolo: z.string().describe('Protocolo da retirada, ex.: RT-00001') },
+      inputSchema: { protocolo: z.string().describe('Protocolo da retirada (RT-00001) ou do descarte em ponto de entrega (DC-00001)') },
       annotations: { readOnlyHint: true },
     },
     async ({ protocolo }) => {
-      const chave = protocolo.trim().toUpperCase();
-      const retirada = store.retirada(chave);
-      if (!retirada) return erro(`Protocolo ${chave} não encontrado.`);
-
-      const lote = retirada.lote ? store.lote(retirada.lote) : undefined;
-      const produtos = lote ? store.produtosDoLote(lote.id) : [];
-      const meuPeso = retirada.pesoKg ?? 0;
-
-      return json({
-        protocolo: chave,
-        retirada,
-        lote: lote ?? null,
-        produtos: produtos.map((p) => {
-          const parte = parteDoGerador(meuPeso, p, (id) => store.lote(id)?.pesoKg);
-          return { id: p.id, nome: p.nome, fabricante: p.fabricante, entradaTotalKg: parte.entradaTotalKg, suaParteKg: parte.suaParteKg };
-        }),
-      });
+      const t = trilha(store, protocolo, pontos);
+      if (!t) return erro(`Protocolo ${protocolo.trim().toUpperCase()} não encontrado.`);
+      // Sem o jid: quem consulta pelo MCP vê o caminho do material, não o telefone de quem descartou.
+      const { jid: _jid, ...semContato } = t;
+      return json(semContato);
     },
   );
 

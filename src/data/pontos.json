@@ -1,0 +1,41 @@
+{
+  "_aviso": "Pontos de EXEMPLO. Nomes de lugar e coordenadas são aproximados, só para a demonstração; as tags RFID são fictícias. Cadastre os containers reais, com coordenadas medidas no local, antes do piloto.",
+  "pontos": [
+    {
+      "id": "PEV-UNIP-01",
+      "nome": "UNIP Asa Sul · container de garrafas PET",
+      "endereco": "SGAS 913, Asa Sul",
+      "lat": -15.827,
+      "lng": -47.929,
+      "raioM": 60,
+      "resina": "PET",
+      "material": "Plástico",
+      "tag": "E280-1160-6000-0201",
+      "cooperativa": "Cooperativa Giro · Ceilândia"
+    },
+    {
+      "id": "PEV-UNIP-02",
+      "nome": "UNIP Asa Sul · coletor de tampinhas",
+      "endereco": "SGAS 913, Asa Sul",
+      "lat": -15.8271,
+      "lng": -47.9292,
+      "raioM": 60,
+      "resina": "PP",
+      "material": "Plástico",
+      "tag": "E280-1160-6000-0202",
+      "cooperativa": "Cooperativa Giro · Ceilândia"
+    },
+    {
+      "id": "PEV-CEI-01",
+      "nome": "Feira da Ceilândia · container de garrafas PET",
+      "endereco": "Ceilândia Centro",
+      "lat": -15.8195,
+      "lng": -48.113,
+      "raioM": 80,
+      "resina": "PET",
+      "material": "Plástico",
+      "tag": "E280-1160-6000-0301",
+      "cooperativa": "Cooperativa Giro · Ceilândia"
+    }
+  ]
+}

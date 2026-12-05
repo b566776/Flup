@@ -628,6 +628,93 @@
     .prod-stats { display: flex; gap: 14px; margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--text-3); }
     .prod-stats strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
+    /* ---------- TRILHA: DESTINO RUIM ---------- */
+    .tl.alerta .tl-dot { background: var(--amber); color: #fff; }
+    .tl.alerta .tl-t { color: var(--amber); }
+    .share { margin-top: 14px; font-size: 13px; color: var(--text-2); display: flex; gap: 8px; align-items: center; }
+    .share strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+    /* ---------- PARA ONDE FOI O MATERIAL ---------- */
+    /* Slots 1-4 da paleta categórica validada (dataviz), nesta ordem fixa, em cada tema. */
+    [data-theme='light'] { --viz-1: #257de0; --viz-2: #f47230; --viz-3: #00b894; --viz-4: #f2a600; }
+    [data-theme='dark'] { --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05; }
+    .dest { margin-top: 16px; position: relative; }
+    .seg-bar { display: flex; gap: 2px; height: 12px; margin: 16px 0 2px; }
+    .seg { height: 100%; min-width: 3px; position: relative; }
+    .seg:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+    .seg:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+    .seg::after { content: ''; position: absolute; inset: -10px 0; }
+    .dest-list { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid var(--border); }
+    .dest-item { padding: 12px 14px 0 0; display: flex; flex-direction: column; gap: 1px; }
+    .dest-item .k { font-size: 12.5px; color: var(--text-2); display: flex; align-items: center; gap: 7px; }
+    .dest-item .k i.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .dest-item .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--text); }
+    .dest-item .s { font-size: 12px; color: var(--text-3); }
+    .dest-tip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 6px 9px; border-radius: 6px; white-space: nowrap; opacity: 0; transform: translate(-50%, -100%); transition: opacity .12s; z-index: 5; }
+    .dest-tip.show { opacity: 1; }
+
+    /* ---------- COOPERATIVA ---------- */
+    .coop-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+    .bag { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .bag .id { font-family: var(--mono); font-weight: 500; }
+    .bag .bag-tag { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); white-space: nowrap; }
+    .bag .meta { font-size: 12px; color: var(--text-3); }
+    .bag-steps { display: flex; gap: 3px; margin-top: 7px; max-width: 260px; }
+    .bag-steps span { height: 4px; flex: 1; border-radius: 2px; background: var(--hover); }
+    .bag-steps span.on { background: var(--accent); }
+    .bag-acoes { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+    .ponto { padding: 16px; display: flex; gap: 14px; border-bottom: 1px solid var(--border); }
+    .ponto:last-child { border-bottom: 0; }
+    .qr-mini { width: 104px; height: 104px; flex-shrink: 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 4px; }
+    .qr-mini svg { width: 100%; height: 100%; display: block; }
+    .ponto .n { font-weight: 600; font-size: 13.5px; }
+    .ponto .meta { font-size: 12px; color: var(--text-3); }
+    .peso-in { width: 84px; height: 28px; font-size: 12.5px; }
+    .form-col { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .form-col label { font-size: 12px; color: var(--text-3); display: flex; flex-direction: column; gap: 4px; }
+
+    /* ---------- DEMO ---------- */
+    .demo-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .demo-clock { font-family: var(--mono); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .demo-clock small { font-size: 13px; color: var(--text-3); }
+    .demo-prog { flex: 1; min-width: 160px; height: 6px; background: var(--hover); border-radius: 999px; overflow: hidden; }
+    .demo-prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .9s linear; }
+    .demo { display: grid; grid-template-columns: 340px 360px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .demo-steps { list-style: none; }
+    .demo-step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-3); }
+    .demo-step:last-child { border-bottom: 0; }
+    .demo-step .tm { font-family: var(--mono); font-size: 11.5px; padding-top: 2px; }
+    .demo-step .tt { font-size: 13px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+    .demo-step .fala { display: none; font-size: 12.5px; color: var(--text-2); margin-top: 5px; line-height: 1.5; }
+    .demo-step.atual { background: var(--accent-soft); color: var(--text); }
+    .demo-step.atual .fala { display: block; }
+    .demo-step.feito { color: var(--text-2); }
+    .demo-step .ok { display: none; color: var(--accent-text); }
+    .demo-step.feito .ok { display: inline-flex; }
+    .phone { border-radius: 26px; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; height: 660px; }
+    .phone-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
+    .phone-head .t { font-weight: 600; font-size: 13.5px; }
+    .phone-head .s { font-size: 11.5px; color: var(--text-3); }
+    .phone .chat-messages { flex: 1; padding: 14px 12px; }
+    .phone .bubble-sim { max-width: 90%; font-size: 12.5px; }
+    .syslog { list-style: none; max-height: 470px; overflow-y: auto; }
+    .syslog li { padding: 9px 16px; border-bottom: 1px solid var(--border); font-size: 12.5px; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; animation: rise .35s var(--ease) both; }
+    .syslog li .when { font-family: var(--mono); color: var(--text-3); font-size: 11.5px; padding-top: 1px; }
+    .syslog li .src { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
+    .syslog li.erro { background: var(--red-soft); }
+    .syslog li.erro .src { color: var(--red); }
+    .syslog-empty { padding: 28px 16px; color: var(--text-3); font-size: 13px; text-align: center; }
+    @media (max-width: 1280px) {
+      .demo { grid-template-columns: minmax(0, 1fr) 340px; }
+      .demo > :last-child { grid-column: 1 / -1; }
+      .coop-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .demo { grid-template-columns: minmax(0, 1fr); }
+      .dest-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bag { grid-template-columns: minmax(0, 1fr); }
+    }
+
     /* ---------- CONFIG ---------- */
     .settings { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
     .set-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
@@ -790,6 +877,10 @@
       <nav id="nav">
         <span class="nav-indicator" id="navInd"></span>
         <div class="nav-group">
+          <div class="nav-label">Apresentação</div>
+          <button class="nav-item" data-view="demo"><i data-lucide="presentation"></i><span class="lbl">Demo de 4 min</span></button>
+        </div>
+        <div class="nav-group">
           <div class="nav-label">Operação</div>
           <button class="nav-item active" data-view="visao"><i data-lucide="layout-grid"></i><span class="lbl">Visão geral</span></button>
           <button class="nav-item" data-view="fila"><i data-lucide="inbox"></i><span class="lbl">Fila humana</span><span class="count" id="badgeFila">0</span></button>
@@ -798,6 +889,7 @@
         </div>
         <div class="nav-group">
           <div class="nav-label">Economia circular</div>
+          <button class="nav-item" data-view="coop"><i data-lucide="factory"></i><span class="lbl">Cooperativa</span><span class="count" id="badgeBags">0</span></button>
           <button class="nav-item" data-view="mercado"><i data-lucide="shopping-bag"></i><span class="lbl">Marketplace</span></button>
           <button class="nav-item" data-view="regras"><i data-lucide="book-open"></i><span class="lbl">Regras de separação</span><span class="count" id="badgeRegras">0</span></button>
         </div>
@@ -908,6 +1000,19 @@
             </div>
           </div>
 
+          <div class="card card-pad dest" id="destCard">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div class="card-title">Para onde foi o material</div>
+                <div class="card-sub" id="destSub">Peso dos bags que já têm destino final</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="mudarAba('coop')"><i data-lucide="factory"></i> Ver bags</button>
+            </div>
+            <div class="seg-bar" id="destBar" role="img" aria-label="Divisão do material por destino"></div>
+            <ul class="dest-list" id="destLista"></ul>
+            <div class="dest-tip" id="destTip"></div>
+          </div>
+
           <div class="section">
             <div class="section-head">
               <h2>Quem faz <span class="tag-exemplo"><i data-lucide="info"></i> fotos e nomes de exemplo</span></h2>
@@ -1014,6 +1119,12 @@
                 <button class="chip" onclick="enviarRapido('2')">2 · Retirada</button>
                 <button class="chip" onclick="enviarRapido('pular')">pular foto</button>
                 <button class="chip" onclick="enviarRapido('3')">3 · Pessoa</button>
+                <button class="chip" onclick="enviarRapido('4')">4 · Acompanhar</button>
+                <button class="chip" onclick="enviarRapido('5')">5 · Ponto de entrega</button>
+                <button class="chip" onclick="enviarRapido('DESCARTE PEV-UNIP-02')">QR do coletor de tampinhas</button>
+                <button class="chip" onclick="enviarLocal(LOCAL_PONTO)"><i data-lucide="map-pin" style="width:12px;height:12px;vertical-align:-1px;"></i> Localização no ponto</button>
+                <button class="chip" onclick="enviarLocal(LOCAL_LONGE)"><i data-lucide="map-pin-off" style="width:12px;height:12px;vertical-align:-1px;"></i> Localização longe</button>
+                <button class="chip" onclick="enviarRapido('2000000000039')">Código: tampinha</button>
                 <button class="chip" onclick="enviarRapido('menu')">menu</button>
               </div>
               <form class="chat-form" id="chatForm">
@@ -1046,6 +1157,74 @@
           </div>
         </section>
 
+        <!-- ============ DEMO ============ -->
+        <section id="view-demo" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Demo do sistema funcionando</h1>
+              <p class="page-desc">O ciclo inteiro ao vivo em 4 minutos, contra o banco de verdade: WhatsApp → coleta → bag com RFID → pellet → destino → marketplace → ponto de entrega com QR.</p>
+            </div>
+          </div>
+          <div class="card card-pad demo-top">
+            <div class="demo-clock"><span id="demoRelogio">0:00</span> <small>/ 4:00</small></div>
+            <div class="demo-prog"><i id="demoBarra"></i></div>
+            <button class="btn btn-primary" id="demoAuto" onclick="rodarDemo()"><i data-lucide="play"></i> Rodar sozinha (4 min)</button>
+            <button class="btn" id="demoProx" onclick="proximoPassoDemo()"><i data-lucide="skip-forward"></i> Próximo passo</button>
+            <button class="btn btn-ghost" onclick="reiniciarDemo()"><i data-lucide="rotate-ccw"></i> Reiniciar</button>
+          </div>
+          <div class="demo">
+            <div class="card" style="overflow:hidden;">
+              <div class="card-head" style="padding:14px 16px;border-bottom:1px solid var(--border);"><div class="card-title"><i data-lucide="list-video"></i> Roteiro</div></div>
+              <ol class="demo-steps" id="demoPassos"></ol>
+            </div>
+            <div class="phone">
+              <div class="phone-head">
+                <div class="ws-logo" style="width:30px;height:30px;"><i data-lucide="recycle"></i></div>
+                <div style="min-width:0;"><div class="t">Giro · WhatsApp da cooperativa</div><div class="s mono" id="demoJid">nenhum gerador ainda</div></div>
+              </div>
+              <div class="chat-messages" id="demoChat"><div class="syslog-empty">O celular do morador aparece aqui.</div></div>
+            </div>
+            <div class="card" style="overflow:hidden;">
+              <div class="card-head" style="padding:14px 16px;border-bottom:1px solid var(--border);"><div class="card-title"><i data-lucide="activity"></i> O que o sistema registrou</div></div>
+              <ul class="syslog" id="demoLog"><li class="syslog-empty" style="display:block;">Cada ação grava no banco de verdade. Rode <code>npm run seed -- --force</code> com o servidor parado para zerar depois.</li></ul>
+              <div id="demoDestinos" style="display:none;padding:4px 16px 16px;position:relative;">
+                <div class="seg-bar" id="demoDestBar" role="img" aria-label="Divisão do material por destino"></div>
+                <ul class="dest-list" id="demoDestLista" style="grid-template-columns:repeat(2,minmax(0,1fr));"></ul>
+                <div class="dest-tip" id="demoDestTip"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ COOPERATIVA ============ -->
+        <section id="view-coop" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Cooperativa</h1>
+              <p class="page-desc">Do galpão ao destino: bags com tag RFID, etapas do processamento e os containers dos pontos de entrega. Os marcos avisam quem tem material no bag.</p>
+            </div>
+            <button class="btn" onclick="carregarCoop()"><i data-lucide="refresh-cw"></i> Atualizar</button>
+          </div>
+          <div class="coop-grid">
+            <div class="card" style="overflow:hidden;">
+              <div class="list-toolbar">
+                <div class="segmented" id="bagFiltros">
+                  <button class="active" data-status="ativos">Em andamento</button>
+                  <button data-status="destino">Com destino</button>
+                </div>
+              </div>
+              <div id="bagsLista"></div>
+              <div class="list-foot"><i data-lucide="info"></i> Tags RFID de exemplo: no piloto vêm do leitor. Lavagem, trituração, extrusão e pellet são do plástico; os outros materiais saem enfardados.</div>
+            </div>
+            <div class="card" style="overflow:hidden;">
+              <div class="card-head" style="padding:14px 16px;border-bottom:1px solid var(--border);">
+                <div class="card-title"><i data-lucide="map-pin"></i> Pontos de entrega <span class="tag-exemplo"><i data-lucide="info"></i> exemplo</span></div>
+              </div>
+              <div id="pontosLista"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- ============ MARKETPLACE ============ -->
         <section id="view-mercado" class="view">
           <div class="page-head">
@@ -1062,7 +1241,7 @@
               <form class="track-row" id="rastreioForm">
                 <div class="input-icon" style="flex:1;">
                   <i data-lucide="hash"></i>
-                  <input class="input mono" id="rastreioInput" placeholder="RT-00001" autocomplete="off" />
+                  <input class="input mono" id="rastreioInput" placeholder="RT-00001 ou DC-00001" autocomplete="off" />
                 </div>
                 <button class="btn btn-primary" type="submit">Rastrear</button>
               </form>
@@ -1179,6 +1358,26 @@
       </div>
     </div>
     <button class="sv-arrow" id="svNext" onclick="storyPasso(1)" aria-label="Próxima história"><i data-lucide="chevron-right"></i></button>
+  </div>
+
+  <div class="modal" id="modalDestino" onclick="if (event.target === this) fecharDestino()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mdTitulo">
+      <div class="modal-body">
+        <div class="modal-title" id="mdTitulo">Destino do bag</div>
+        <div class="modal-meta" id="mdMeta"></div>
+        <div class="segmented" id="mdTipo" style="margin-top:14px;">
+          <button class="active" data-status="industria">Indústria</button>
+          <button data-status="marketplace">Produto local</button>
+          <button data-status="aterro">Aterro</button>
+        </div>
+        <div class="form-col" id="mdCampos"></div>
+        <div class="notice" style="margin-top:14px;font-size:12.5px;"><i data-lucide="send"></i><div>Quem tem material neste bag recebe o destino no WhatsApp, <strong>inclusive quando é aterro</strong>.</div></div>
+        <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;">
+          <button class="btn" onclick="fecharDestino()">Cancelar</button>
+          <button class="btn btn-primary" id="mdOk"><i data-lucide="check"></i> Registrar destino</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="modal" id="modalProduto" onclick="if (event.target === this) fecharProduto()">
@@ -1390,6 +1589,7 @@
     const ABAS = {
       visao: 'Visão geral', fila: 'Fila humana', retiradas: 'Retiradas', simulador: 'Simulador',
       mercado: 'Marketplace', regras: 'Regras de separação', config: 'Configurações',
+      coop: 'Cooperativa', demo: 'Demo de 4 min',
     };
 
     function mudarAba(nome) {
@@ -1407,6 +1607,8 @@
       if (nome === 'regras') carregarRegras($('buscaRegrasInput').value);
       if (nome === 'mercado') carregarProdutos();
       if (nome === 'simulador') carregarHistoricoSimulador();
+      if (nome === 'coop') carregarCoop();
+      if (nome === 'demo') montarRoteiroDemo();
     }
 
     document.querySelectorAll('.nav-item[data-view]').forEach((btn) => btn.addEventListener('click', () => mudarAba(btn.dataset.view)));
@@ -1517,6 +1719,56 @@
 
       desenharGrafico(d.serie);
       if ($('tabelaSerie').style.display !== 'none') montarTabela();
+      carregarDestinos();
+    }
+
+    // ---------- PARA ONDE FOI O MATERIAL ----------
+    // Ordem fixa das partes: a cor segue o destino, nunca o tamanho.
+    const DESTINOS = [
+      { k: 'produtoDf', nome: 'Virou produto no DF', cor: 'var(--viz-1)', icone: 'shopping-bag' },
+      { k: 'industriaDf', nome: 'Indústria no DF', cor: 'var(--viz-2)', icone: 'factory' },
+      { k: 'foraDf', nome: 'Saiu do DF', cor: 'var(--viz-3)', icone: 'truck' },
+      { k: 'aterro', nome: 'Aterro', cor: 'var(--viz-4)', icone: 'triangle-alert' },
+    ];
+
+    async function buscarDestinos() {
+      try { return await (await fetch('/api/destinos')).json(); } catch { return null; }
+    }
+
+    function desenharDestinos(d, ids) {
+      const total = d.comDestinoKg || 0;
+      const pct = (v) => (total ? Math.round((v / total) * 100) : 0);
+      const ufs = d.foraPorUf.map((u) => `${u.uf} ${num(u.kg)} kg`).join(' · ');
+      const bar = $(ids.bar), tip = $(ids.tip);
+      bar.innerHTML = DESTINOS.filter((x) => d.kg[x.k] > 0)
+        .map((x) => `<div class="seg" style="flex:${d.kg[x.k]};background:${x.cor}" data-t="${esc(x.nome)}: ${num(d.kg[x.k])} kg (${pct(d.kg[x.k])}%)"></div>`)
+        .join('');
+      bar.querySelectorAll('.seg').forEach((seg) => {
+        seg.addEventListener('mouseenter', () => { tip.textContent = seg.dataset.t; tip.classList.add('show'); });
+        seg.addEventListener('mousemove', (e) => {
+          const r = bar.parentElement.getBoundingClientRect();
+          tip.style.left = `${e.clientX - r.left}px`;
+          tip.style.top = `${e.clientY - r.top - 10}px`;
+        });
+        seg.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      });
+      $(ids.lista).innerHTML = DESTINOS.map((x) => `<li class="dest-item">
+          <span class="k"><i class="sw" style="background:${x.cor}"></i>${x.k === 'aterro' ? '<i data-lucide="triangle-alert" style="width:13px;height:13px;color:var(--amber)"></i>' : ''}${esc(x.nome)}</span>
+          <span class="v">${pct(d.kg[x.k])}%</span>
+          <span class="s">${num(d.kg[x.k])} kg${x.k === 'foraDf' && ufs ? ` · ${esc(ufs)}` : ''}</span>
+        </li>`).join('');
+    }
+
+    async function carregarDestinos() {
+      const d = await buscarDestinos();
+      if (!d) return;
+      if (!d.comDestinoKg) {
+        $('destBar').innerHTML = '';
+        $('destLista').innerHTML = '<li class="dest-item"><span class="s">Nenhum bag com destino final ainda.</span></li>';
+        return;
+      }
+      $('destSub').textContent = `${num(d.comDestinoKg)} kg com destino final · ${num(d.kg.emProcessamento)} kg ainda em processamento · dados de exemplo`;
+      desenharDestinos(d, { bar: 'destBar', lista: 'destLista', tip: 'destTip' });
     }
 
     function passoBonito(bruto) {
@@ -1685,18 +1937,22 @@
         return;
       }
       const trilha = d.etapas
-        .map((et, i) => `<li class="tl${et.feito ? ' feito' : ''}" style="--i:${i}">
-          <div class="tl-dot"><i data-lucide="${et.feito ? 'check' : 'clock'}"></i></div>
+        .map((et, i) => `<li class="tl${et.feito ? ' feito' : ''}${et.alerta ? ' alerta' : ''}" style="--i:${i}">
+          <div class="tl-dot"><i data-lucide="${et.alerta ? 'triangle-alert' : et.feito ? 'check' : 'clock'}"></i></div>
           <div><div class="tl-t">${esc(et.titulo)}</div><div class="tl-d">${esc(et.detalhe)}${et.em ? ` · ${dataHora(et.em)}` : ''}</div></div>
         </li>`)
         .join('');
+      const kg = (v) => (v > 0 && v < 1 ? `${Math.round(v * 1000)} g` : `${num(Math.round(v * 100) / 100)} kg`);
       const comprovante = d.produtos.length
         ? `<div class="proof"><h4><i data-lucide="badge-check"></i> Comprovante de contribuição</h4>
             ${d.produtos.map((p) => `<div class="proof-row"><img src="${esc(p.foto)}" alt="" />
-              <div><div class="n">${esc(p.nome)}</div><div class="d">${p.suaParteKg} kg dos ${num(p.entradaTotalKg)} kg deste produto · ${esc(p.suaParteTexto)}</div></div></div>`).join('')}
+              <div><div class="n">${esc(p.nome)}</div><div class="d">${kg(p.suaParteKg)} dos ${num(p.entradaTotalKg)} kg deste produto · ${esc(p.suaParteTexto)}</div></div></div>`).join('')}
           </div>`
         : '';
-      caixa.innerHTML = `<ol class="timeline">${trilha}</ol>${comprovante}`;
+      const parte = d.noBag && d.meuPesoKg > 0
+        ? `<div class="share"><i data-lucide="package"></i><span>Parte deste gerador no bag <strong>${esc(d.lote.id)}</strong>: <strong>${kg(d.meuPesoKg)}</strong> de <strong>${kg(d.noBag.pesoBagKg)}</strong></span></div>`
+        : '';
+      caixa.innerHTML = `<ol class="timeline">${trilha}</ol>${parte}${comprovante}`;
     }
 
     $('rastreioForm').addEventListener('submit', (e) => {
@@ -1870,14 +2126,20 @@
       } catch { /* polling */ }
     }
 
-    async function enviarSimulador(texto) {
+    /** Coordenadas de exemplo: dentro da cerca do coletor de tampinhas da UNIP, e na Esplanada (~7 km). */
+    const LOCAL_PONTO = { lat: -15.82712, lng: -47.92925 };
+    const LOCAL_LONGE = { lat: -15.7998, lng: -47.8645 };
+
+    function enviarLocal(local) { enviarSimulador('', local); }
+
+    async function enviarSimulador(texto, local) {
       const btn = $('chatSendBtn');
       btn.disabled = true;
       try {
         const res = await fetch('/api/simulador/mensagem', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ jid: state.simJid, texto, imagemDataUrl: state.fotoDataUrl || undefined }),
+          body: JSON.stringify({ jid: state.simJid, texto, local, imagemDataUrl: state.fotoDataUrl || undefined }),
         });
         const dados = await res.json();
         if (!res.ok) { toast(dados.erro || 'Erro ao enviar mensagem.'); return; }
@@ -2126,12 +2388,59 @@
         linha('calendar-plus', 'Criado', dataHora(r.criadoEm)),
         linha('calendar-check', 'Concluído', r.concluidaEm ? dataHora(r.concluidaEm) : ''),
       ].join('');
-      $('srAcoes').innerHTML = `
+      const acao = r.status === 'aguardando_coordenador'
+        ? `<div style="display:flex;gap:6px;width:100%;"><input class="input peso-in" id="srPeso" type="number" min="0.1" step="0.1" placeholder="kg" aria-label="Peso na balança em kg" />
+             <button class="btn btn-primary" style="flex:1;" onclick="registrarColeta('${esc(r.protocolo)}')"><i data-lucide="scale"></i> Recolhido · registrar peso</button></div>`
+        : r.status === 'concluida' && !r.lote
+          ? `<div style="display:flex;gap:6px;width:100%;">${r.tipo === 'Plástico' ? `<select class="input peso-in" id="srResina" aria-label="Tipo de plástico">${['PET', 'PEAD', 'PP', 'PEBD', 'PS', 'PVC', 'Outros'].map((x) => `<option>${x}</option>`).join('')}</select>` : ''}
+               <button class="btn btn-primary" style="flex:1;" onclick="mandarTriagem('${esc(r.protocolo)}')"><i data-lucide="package-plus"></i> Esteira · colocar no bag</button></div>`
+          : '';
+      $('srAcoes').innerHTML = `${acao}
         <button class="btn" onclick="copiar('${esc(r.protocolo)}')"><i data-lucide="copy"></i> Copiar protocolo</button>
         <button class="btn btn-primary" onclick="fecharRetirada();mudarAba('mercado');rastrear('${esc(r.protocolo)}')"><i data-lucide="route"></i> Rastrear</button>`;
       escalonar($('srDados'));
       $('sheetRet').classList.add('show');
       $('sheetRet').setAttribute('aria-hidden', 'false');
+    }
+
+    async function postJson(url, body) {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.erro || `Erro ${res.status}`);
+      return d;
+    }
+
+    const resumoAvisos = (a) => {
+      if (!a) return '';
+      const partes = [];
+      if (a.enviado) partes.push(`${a.enviado} pelo WhatsApp`);
+      if (a.simulado) partes.push(`${a.simulado} no simulador`);
+      if (a.exemplo) partes.push(`${a.exemplo} de exemplo, sem envio`);
+      if (a.falha) partes.push(`${a.falha} falharam`);
+      return partes.length ? `Avisos: ${partes.join(' · ')}` : 'Ninguém para avisar';
+    };
+
+    async function registrarColeta(protocolo) {
+      const kg = Number($('srPeso').value);
+      if (!kg) { toast('Informe o peso da balança em kg.'); return; }
+      try {
+        const d = await postJson(`/api/retiradas/${protocolo}/coleta`, { pesoKg: kg });
+        toast(`${protocolo}: ${num(kg)} kg registrados. ${d.aviso === 'exemplo' ? 'Contato de exemplo, sem aviso.' : 'Gerador avisado.'}`);
+        state.retiradas = [];
+        await carregarRetiradas();
+        abrirRetirada(protocolo);
+        carregarEstado();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function mandarTriagem(protocolo) {
+      try {
+        const d = await postJson(`/api/retiradas/${protocolo}/triagem`, { resina: $('srResina')?.value });
+        toast(`${protocolo} entrou no bag ${d.lote.id} (${num(d.lote.pesoKg)} kg).`);
+        state.retiradas = [];
+        await carregarRetiradas();
+        abrirRetirada(protocolo);
+      } catch (e) { toast(e.message); }
     }
 
     function fecharRetirada() {
@@ -2292,8 +2601,389 @@
       fecharStory();
       fecharProduto();
       fecharRetirada();
+      fecharDestino();
       document.body.classList.remove('nav-open');
     });
+
+    // ---------- COOPERATIVA ----------
+    const NOME_ETAPA = { triagem: 'Fechar bag (triagem)', lavagem: 'Lavagem', trituracao: 'Trituração', extrusao: 'Extrusão', pellet: 'Pellet' };
+    const STATUS_BAG = {
+      em_triagem: ['Aberto', 'badge-blue'], enfardado: ['Em processamento', 'badge-amber'],
+      industrializado: ['Matéria-prima', 'badge-green'], vendido: ['Vendido', 'badge-green'], aterro: ['Aterro', 'badge-red'],
+    };
+    let bagsCache = [], bagFiltro = 'ativos', catalogoCache = [];
+
+    ligarSegmentado('bagFiltros', (st) => { bagFiltro = st; renderizarBags(); });
+
+    async function carregarCoop() {
+      try {
+        const [l, p] = await Promise.all([fetch('/api/lotes').then((r) => r.json()), fetch('/api/pontos').then((r) => r.json())]);
+        bagsCache = l.lotes;
+        renderizarBags();
+        renderizarPontos(p.pontos);
+      } catch { /* polling */ }
+    }
+
+    function destinoTexto(d) {
+      if (!d) return '';
+      if (d.tipo === 'aterro') return `Aterro · ${d.motivo}`;
+      if (d.tipo === 'marketplace') return `Produto no DF · ${d.empresa}`;
+      return `${d.empresa} (${d.uf})${d.uf !== 'DF' ? ' · saiu do DF' : ''}`;
+    }
+
+    function renderizarBags() {
+      const el = $('bagsLista');
+      const ativos = bagsCache.filter((l) => !l.destino);
+      $('badgeBags').textContent = ativos.length;
+      const itens = (bagFiltro === 'ativos' ? ativos : bagsCache.filter((l) => l.destino)).slice(0, 40);
+      if (!itens.length) {
+        el.innerHTML = `<div class="empty"><div class="ico"><i data-lucide="package"></i></div><strong>Nenhum bag aqui</strong><p>Bags aparecem quando uma retirada recolhida vai para a esteira, ou quando um container é recolhido. Para dados de exemplo, rode <code>npm run seed</code>.</p></div>`;
+        return;
+      }
+      el.innerHTML = itens.map((l) => {
+        const [lbl, cls] = STATUS_BAG[l.status] || [l.status, ''];
+        const etapas = l.material === 'Plástico' ? 5 : 1;
+        const feitas = (l.eventos || []).length;
+        const barra = l.processo === 'entrada_saida'
+          ? '<div class="meta" style="margin-top:6px;">Cooperativa registra só entrada e saída</div>'
+          : `<div class="bag-steps" title="${feitas} de ${etapas} etapas">${Array.from({ length: etapas }, (_, i) => `<span class="${i < feitas ? 'on' : ''}"></span>`).join('')}</div>`;
+        let acoes = '';
+        if (!l.destino) {
+          if (l.status === 'em_triagem') acoes = `<button class="btn btn-sm" onclick="avancarBag('${l.id}')"><i data-lucide="scan-line"></i> Fechar bag</button>`;
+          else if (l.proximaEtapa) acoes = `<button class="btn btn-sm" onclick="avancarBag('${l.id}')"><i data-lucide="scan-line"></i> ${esc(NOME_ETAPA[l.proximaEtapa])}</button>`;
+          if (l.status !== 'em_triagem') acoes += `<button class="btn btn-sm btn-primary" onclick="abrirDestino('${l.id}')"><i data-lucide="flag"></i> Destino</button>`;
+        }
+        return `<div class="bag">
+          <div><div class="id">${esc(l.id)}</div><div class="bag-tag">${esc(l.tag || 'sem tag')}</div></div>
+          <div style="min-width:0;">
+            <div><strong>${esc(l.resina || l.material)}</strong> · ${num(l.pesoKg)} kg · ${num(l.geradores)} gerador(es) <span class="badge ${cls}" style="margin-left:4px;"><span class="status-dot"></span> ${esc(lbl)}</span></div>
+            <div class="meta cell-ell">${esc(l.cooperativa)}${l.destino ? ` · ${esc(destinoTexto(l.destino))}` : ''}</div>
+            ${barra}
+          </div>
+          <div class="bag-acoes">${acoes}</div>
+        </div>`;
+      }).join('');
+    }
+
+    async function avancarBag(id) {
+      try {
+        const d = await postJson(`/api/lotes/${id}/eventos`);
+        const ult = (d.lote.eventos || []).at(-1);
+        toast(`${id}: ${ult ? NOME_ETAPA[ult.etapa] : 'bag fechado'}. ${d.avisos ? resumoAvisos(d.avisos) : ''}`);
+        carregarCoop();
+      } catch (e) { toast(e.message); }
+    }
+
+    function renderizarPontos(pontos) {
+      $('pontosLista').innerHTML = pontos.map((p) => `<div class="ponto">
+        <div class="qr-mini" title="${esc(p.qrConteudo)}">${p.qrSvg}</div>
+        <div style="min-width:0;flex:1;">
+          <div class="n">${esc(p.nome)}</div>
+          <div class="meta">${esc(p.endereco)} · ${esc(p.resina)} · cerca de ${num(p.raioM)} m</div>
+          <div class="meta mono" style="margin-top:2px;">tag ${esc(p.tag)}</div>
+          <div class="meta" style="margin-top:6px;">${num(p.pendentes)} item(ns) registrados no container${p.gramasPendentes ? ` · ${num(p.gramasPendentes)} g` : ''}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input class="input peso-in" id="pk-${esc(p.id)}" type="number" min="1" step="1" placeholder="kg" aria-label="Peso do container em kg" />
+            <button class="btn btn-sm" onclick="recolherPonto('${esc(p.id)}')"><i data-lucide="scan-line"></i> Recolher container</button>
+          </div>
+          ${p.qrComNumero ? '' : '<div class="meta" style="margin-top:6px;">Pareie o WhatsApp para o QR abrir a conversa; sem número, ele traz só o texto.</div>'}
+        </div>
+      </div>`).join('');
+    }
+
+    async function recolherPonto(id) {
+      const kg = Number($(`pk-${id}`).value);
+      if (!kg) { toast('Informe o peso do container em kg.'); return; }
+      try {
+        const d = await postJson(`/api/pontos/${id}/coleta`, { pesoKg: kg });
+        toast(`${d.recolhidos} item(ns) foram para o bag ${d.lote.id}. ${resumoAvisos(d.avisos)}`);
+        carregarCoop();
+      } catch (e) { toast(e.message); }
+    }
+
+    // ---------- DESTINO DO BAG ----------
+    let destinoBag = null, destinoTipo = 'industria';
+    ligarSegmentado('mdTipo', (t) => { destinoTipo = t; camposDestino(); });
+
+    async function abrirDestino(id) {
+      destinoBag = bagsCache.find((l) => l.id === id);
+      if (!destinoBag) return;
+      if (!catalogoCache.length) {
+        try { catalogoCache = (await (await fetch('/api/catalogo')).json()).itens; } catch { catalogoCache = []; }
+      }
+      $('mdTitulo').textContent = `Destino do bag ${id}`;
+      $('mdMeta').textContent = `${destinoBag.resina || destinoBag.material} · ${num(destinoBag.pesoKg)} kg · ${num(destinoBag.geradores)} gerador(es)`;
+      camposDestino();
+      $('modalDestino').classList.add('show');
+    }
+
+    function camposDestino() {
+      const el = $('mdCampos');
+      if (destinoTipo === 'industria') {
+        el.innerHTML = `<label>Comprador<input class="input" id="mdEmpresa" placeholder="Tipo de indústria · cidade (ex.: Sucataria · Ceilândia)" /></label>
+          <label>UF do comprador<input class="input" id="mdUf" maxlength="2" placeholder="GO" style="width:80px;text-transform:uppercase;" /></label>`;
+      } else if (destinoTipo === 'aterro') {
+        el.innerHTML = `<label>Motivo (vai na mensagem para os geradores)<input class="input" id="mdMotivo" placeholder="contaminado com resto de comida" /></label>`;
+      } else {
+        const opcoes = catalogoCache.filter((c) => c.material === destinoBag.material);
+        el.innerHTML = opcoes.length
+          ? `<label>Produto do catálogo<select class="input" id="mdCatalogo">${opcoes.map((c) => `<option value="${esc(c.id)}">${esc(c.nome)} · ${num(c.pesoKgPorUnidade)} kg por unidade</option>`).join('')}</select></label>`
+          : '<div class="meta">Nenhum produto do catálogo usa este material.</div>';
+      }
+      $('mdOk').onclick = registrarDestino;
+    }
+
+    async function registrarDestino() {
+      const body = { tipo: destinoTipo };
+      if (destinoTipo === 'industria') { body.empresa = $('mdEmpresa').value.trim(); body.uf = $('mdUf').value.trim(); }
+      if (destinoTipo === 'aterro') body.motivo = $('mdMotivo').value.trim();
+      if (destinoTipo === 'marketplace') body.catalogo = $('mdCatalogo')?.value;
+      try {
+        const d = await postJson(`/api/lotes/${destinoBag.id}/destino`, body);
+        toast(`${destinoBag.id}: ${destinoTexto(d.lote.destino)}. ${resumoAvisos(d.avisos)}`);
+        fecharDestino();
+        carregarCoop();
+      } catch (e) { toast(e.message); }
+    }
+
+    function fecharDestino() { $('modalDestino').classList.remove('show'); }
+
+    // ---------- DEMO DE 4 MINUTOS ----------
+    // Roda o ciclo inteiro contra as rotas de verdade. Nada aqui é animação de mentira:
+    // cada passo chama a mesma API que o painel e o WhatsApp usam.
+    const DEMO_TOTAL = 240;
+    const demo = { jid: '', protocolo: '', lote: '', destinos: null, passo: -1, t0: 0, auto: false, ocupado: false, relogio: 0, poll: 0 };
+    const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+    const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const pctDe = (v) => (demo.destinos?.comDestinoKg ? Math.round((v / demo.destinos.comDestinoKg) * 100) : 0);
+
+    function dLog(src, html, erro = false) {
+      const ul = $('demoLog');
+      ul.querySelector('.syslog-empty')?.remove();
+      const t = demo.t0 ? mmss((Date.now() - demo.t0) / 1000) : '0:00';
+      ul.insertAdjacentHTML('beforeend', `<li class="${erro ? 'erro' : ''}"><span class="when">${t}</span><div><div class="src">${esc(src)}</div><div>${html}</div></div></li>`);
+      ul.scrollTop = ul.scrollHeight;
+    }
+
+    async function telaDemo() {
+      if (!demo.jid) return;
+      try {
+        const d = await (await fetch(`/api/simulador/historico?jid=${encodeURIComponent(demo.jid)}`)).json();
+        const box = $('demoChat');
+        box.innerHTML = d.mensagens.map((m) => `<div class="bubble-sim bubble-${esc(m.de)}"><div>${formatarTextoWa(m.texto)}</div><div class="meta">${hora(m.em)}</div></div>`).join('');
+        box.scrollTop = box.scrollHeight;
+      } catch { /* polling */ }
+    }
+
+    /** Uma mensagem do morador, com uma pausa para a plateia ler a resposta. */
+    async function zap(texto, local, pausa = 1800) {
+      const d = await postJson('/api/simulador/mensagem', { jid: demo.jid, texto, local });
+      await telaDemo();
+      await espera(pausa);
+      return d.respostas || [];
+    }
+
+    const PASSOS = [
+      {
+        t: 0, titulo: 'O problema',
+        fala: 'Hoje quem separa o reciclável não sabe o que acontece depois, e a cooperativa não tem como mostrar. O Giro liga as pontas pelo WhatsApp: morador → coleta → cooperativa → produto. Sem app e sem hardware novo no celular.',
+        acao: async () => {
+          demo.jid = `demo-${Math.random().toString(36).slice(2, 7)}@web.local`;
+          $('demoJid').textContent = demo.jid;
+          await telaDemo();
+          dLog('início', `Morador novo no WhatsApp: <code>${esc(demo.jid)}</code>`);
+        },
+      },
+      {
+        t: 20, titulo: 'Morador pede a coleta pelo WhatsApp',
+        fala: 'A IA separa dúvida de pedido. Dúvida só é respondida com fonte da base da cooperativa; sem fonte, vai para uma pessoa. O pedido de coleta vira um protocolo: o código que acompanha o material até o fim. Quem vai buscar é decisão do coordenador, nunca da IA.',
+        acao: async () => {
+          const seq = ['Oi', 'SIM', '2', 'pular', '1', '2', 'QNN 18 conjunto D casa 3, Ceilândia'];
+          for (const m of seq) await zap(m, undefined, 1500);
+          const resp = await zap('1', undefined, 1200);
+          demo.protocolo = /RT-\d{5}/.exec(resp.join(' '))?.[0] || '';
+          if (!demo.protocolo) throw new Error('O bot não devolveu protocolo.');
+          dLog('whatsapp', `Retirada <strong>${demo.protocolo}</strong> criada · Plástico · 3 a 5 sacos · <code>aguardando_coordenador</code>`);
+        },
+      },
+      {
+        t: 60, titulo: 'Coordenador recolhe e pesa',
+        fala: 'O catador busca e o galpão pesa: 12 kg na balança. É peso medido, não estimado pela foto. O morador recebe o aviso na hora, no mesmo WhatsApp.',
+        acao: async () => {
+          const d = await postJson(`/api/retiradas/${demo.protocolo}/coleta`, { pesoKg: 12 });
+          await telaDemo();
+          dLog('galpão', `${demo.protocolo} recolhido · <strong>${num(d.retirada.pesoKg)} kg</strong> na balança · morador avisado`);
+        },
+      },
+      {
+        t: 80, titulo: 'Esteira: bag de PET com tag RFID',
+        fala: 'Na esteira, cada tipo de plástico vai para um super bag com tag RFID: PET, PP, PEAD. O operador lê a tag com o celular. A partir daqui o sistema sabe que os 12 kg desta casa estão dentro deste bag.',
+        acao: async () => {
+          const t = await postJson(`/api/retiradas/${demo.protocolo}/triagem`, { resina: 'PET' });
+          demo.lote = t.lote.id;
+          dLog('esteira', `${demo.protocolo} entrou no bag <strong>${t.lote.id}</strong> · PET · tag <code>${esc(t.lote.tag)}</code>`);
+          await espera(2500);
+          const f = await postJson(`/api/lotes/${demo.lote}/eventos`);
+          await telaDemo();
+          dLog('esteira', `Bag ${demo.lote} fechado com <strong>${num(f.lote.pesoKg)} kg</strong> de ${num(f.lote.geradores)} geradores · ${esc(resumoAvisos(f.avisos))}`);
+        },
+      },
+      {
+        t: 105, titulo: 'Lavagem → trituração → extrusão → pellet',
+        fala: 'Cada etapa é uma leitura da tag. O pellet sai em outro bag, com outra tag, e o histórico continua ligado ao protocolo do morador. Quem só registra entrada e saída também pode participar: o rastreio mostra isso, sem inventar etapas.',
+        acao: async () => {
+          for (const etapa of ['lavagem', 'trituracao', 'extrusao', 'pellet']) {
+            const d = await postJson(`/api/lotes/${demo.lote}/eventos`);
+            const ev = d.lote.eventos.at(-1);
+            dLog('processo', `${demo.lote} · ${esc(NOME_ETAPA[etapa])}${ev.tag ? ` · bag de pellet com nova tag <code>${esc(ev.tag)}</code>` : ''}`);
+            await espera(2600);
+          }
+          await telaDemo();
+        },
+      },
+      {
+        t: 130, titulo: 'Destino: produto no marketplace',
+        fala: 'O pellet virou banco de praça feito no DF e aparece no marketplace, ligado ao bag e aos protocolos. Todo mundo que tem material no bag é avisado, inclusive quando o destino é ruim.',
+        acao: async () => {
+          if (!catalogoCache.length) catalogoCache = (await (await fetch('/api/catalogo')).json()).itens;
+          const lote = (await (await fetch('/api/lotes')).json()).lotes.find((l) => l.id === demo.lote);
+          const preferidos = ['PR-01', 'PR-03', 'PR-05'];
+          const item = preferidos.map((id) => catalogoCache.find((c) => c.id === id)).find((c) => c && c.pesoKgPorUnidade <= lote.pesoKg)
+            || catalogoCache.find((c) => c.material === 'Plástico' && c.pesoKgPorUnidade <= lote.pesoKg);
+          const d = await postJson(`/api/lotes/${demo.lote}/destino`, { tipo: 'marketplace', catalogo: item.id });
+          const p = d.produtos.at(-1);
+          await telaDemo();
+          dLog('marketplace', `<strong>${num(p.unidades)} × ${esc(p.nome)}</strong> · ${esc(p.fabricante)} · ${num(p.pesoKgUsado)} kg do bag ${demo.lote} · ${esc(resumoAvisos(d.avisos))}`);
+        },
+      },
+      {
+        t: 160, titulo: 'Morador pergunta: "acompanhar"',
+        fala: 'O morador acompanha pelo próprio WhatsApp e recebe a trilha inteira, com a parte dele: 12 kg dentro de um bag de centenas de quilos. Só quem fez o pedido vê a trilha do protocolo.',
+        acao: async () => {
+          await zap('acompanhar', undefined, 2500);
+          dLog('whatsapp', `Trilha de ${demo.protocolo} enviada ao morador, com a parte dele no bag e no produto`);
+        },
+      },
+      {
+        t: 180, titulo: 'Ponto de entrega: QR + localização + código de barras',
+        fala: 'Sem pedido de coleta: o QR no coletor de tampinhas da UNIP abre o WhatsApp com a mensagem pronta. A localização prova que a pessoa está no ponto; longe, o sistema recusa. O código de barras diz o que é e quanto pesa: uma tampinha de 2 g de PP. Quando a cooperativa lê a tag do container, os 2 g entram num bag de muitos quilos.',
+        acao: async () => {
+          await zap('DESCARTE PEV-UNIP-02', undefined, 1500);
+          await zap('', LOCAL_LONGE, 2200);
+          dLog('cerca', 'Localização a mais de 7 km do coletor: descarte <strong>recusado</strong>');
+          await zap('', LOCAL_PONTO, 1500);
+          const r = await zap('2000000000039', undefined, 1800);
+          const dc = /DC-\d{5}/.exec(r.join(' '))?.[0];
+          dLog('ponto', `Descarte <strong>${esc(dc || '?')}</strong> · tampa de garrafa · 2 g de PP · dentro da cerca`);
+          const c = await postJson('/api/pontos/PEV-UNIP-02/coleta', { pesoKg: 38 });
+          await telaDemo();
+          dLog('galpão', `Container lido pela tag e recolhido (38 kg) · ${num(c.recolhidos)} itens registrados foram para o bag <strong>${c.lote.id}</strong> com ${num(c.lote.pesoKg)} kg · ${esc(resumoAvisos(c.avisos))}`);
+        },
+      },
+      {
+        t: 220, titulo: 'Para onde foi o material',
+        fala: () => {
+          const d = demo.destinos;
+          if (!d) return 'O dado que ninguém mostra: quanto virou produto no DF, quanto saiu do DF e quanto foi para o aterro.';
+          return `O dado que ninguém mostra: ${pctDe(d.kg.foraDf)}% do material com destino saiu do DF e ${pctDe(d.kg.aterro)}% foi para o aterro. Com isso o cidadão cobra política pública, como exigir certificação de origem do plástico nas compras do governo.`;
+        },
+        acao: async () => {
+          demo.destinos = await buscarDestinos();
+          if (!demo.destinos) throw new Error('Sem dados de destino.');
+          $('demoDestinos').style.display = '';
+          desenharDestinos(demo.destinos, { bar: 'demoDestBar', lista: 'demoDestLista', tip: 'demoDestTip' });
+          montarRoteiroDemo();
+          dLog('indicador', `${num(demo.destinos.comDestinoKg)} kg com destino · ${pctDe(demo.destinos.kg.foraDf)}% saiu do DF · ${pctDe(demo.destinos.kg.aterro)}% aterro (dados de exemplo)`);
+        },
+      },
+    ];
+
+    function montarRoteiroDemo() {
+      $('demoPassos').innerHTML = PASSOS.map((p, i) => {
+        const fala = typeof p.fala === 'function' ? p.fala() : p.fala;
+        return `<li class="demo-step${i === demo.passo ? ' atual' : ''}${i < demo.passo || (i === demo.passo && !demo.ocupado && demo.passo === PASSOS.length - 1) ? ' feito' : ''}">
+          <span class="tm">${mmss(p.t)}</span>
+          <div><div class="tt"><i data-lucide="check" class="ok" style="width:14px;height:14px;"></i>${esc(p.titulo)}</div><div class="fala">${esc(fala)}</div></div>
+        </li>`;
+      }).join('');
+    }
+
+    function tiqueRelogio() {
+      const s = demo.t0 ? Math.min(DEMO_TOTAL, (Date.now() - demo.t0) / 1000) : 0;
+      $('demoRelogio').textContent = mmss(s);
+      $('demoBarra').style.width = `${(s / DEMO_TOTAL) * 100}%`;
+    }
+
+    async function executarPasso(i) {
+      demo.passo = i;
+      demo.ocupado = true;
+      montarRoteiroDemo();
+      $('demoProx').disabled = true;
+      try {
+        await PASSOS[i].acao();
+        return true;
+      } catch (e) {
+        dLog('erro', esc(e.message), true);
+        demo.auto = false;
+        return false;
+      } finally {
+        demo.ocupado = false;
+        $('demoProx').disabled = i >= PASSOS.length - 1;
+        montarRoteiroDemo();
+      }
+    }
+
+    function iniciarRelogio() {
+      if (demo.t0) return;
+      demo.t0 = Date.now();
+      clearInterval(demo.relogio);
+      demo.relogio = setInterval(tiqueRelogio, 500);
+      clearInterval(demo.poll);
+      demo.poll = setInterval(telaDemo, 2000);
+    }
+
+    async function proximoPassoDemo() {
+      if (demo.ocupado || demo.passo >= PASSOS.length - 1) return;
+      iniciarRelogio();
+      await executarPasso(demo.passo + 1);
+    }
+
+    /** Modo automático: cada passo começa no seu minuto. Se um passo atrasar, o próximo vem logo depois. */
+    async function rodarDemo() {
+      if (demo.ocupado) return;
+      if (demo.passo >= PASSOS.length - 1) reiniciarDemo();
+      demo.auto = true;
+      $('demoAuto').disabled = true;
+      iniciarRelogio();
+      while (demo.auto && demo.passo < PASSOS.length - 1) {
+        const prox = PASSOS[demo.passo + 1];
+        const faltam = prox.t * 1000 - (Date.now() - demo.t0);
+        if (faltam > 0) await espera(faltam);
+        if (!demo.auto) break;
+        if (!(await executarPasso(demo.passo + 1))) break;
+      }
+      if (demo.passo === PASSOS.length - 1) {
+        const faltam = DEMO_TOTAL * 1000 - (Date.now() - demo.t0);
+        if (faltam > 0) await espera(faltam);
+        dLog('fim', 'Ciclo fechado: do WhatsApp ao produto, e de volta ao WhatsApp.');
+      }
+      demo.auto = false;
+      $('demoAuto').disabled = false;
+    }
+
+    function reiniciarDemo() {
+      Object.assign(demo, { jid: '', protocolo: '', lote: '', destinos: null, passo: -1, t0: 0, auto: false, ocupado: false });
+      clearInterval(demo.relogio);
+      clearInterval(demo.poll);
+      tiqueRelogio();
+      $('demoJid').textContent = 'nenhum gerador ainda';
+      $('demoChat').innerHTML = '<div class="syslog-empty">O celular do morador aparece aqui.</div>';
+      $('demoLog').innerHTML = '<li class="syslog-empty" style="display:block;">Cada ação grava no banco de verdade.</li>';
+      $('demoDestinos').style.display = 'none';
+      $('demoProx').disabled = false;
+      $('demoAuto').disabled = false;
+      montarRoteiroDemo();
+    }
 
     // ---------- BOOT ----------
     window.addEventListener('hashchange', () => mudarAba(location.hash.slice(1)));
@@ -2314,7 +3004,10 @@
       carregarEstado();
       if (state.aba === 'visao') { carregarMetricas(); if (tick % 4 === 0) carregarAtividade(); }
       if (state.aba === 'simulador') carregarHistoricoSimulador();
+      if (state.aba === 'coop' && tick % 2 === 0) carregarCoop();
     }, 3000);
+    montarRoteiroDemo();
+    fetch('/api/lotes').then((r) => r.json()).then((d) => { $('badgeBags').textContent = d.lotes.filter((l) => !l.destino).length; }).catch(() => {});
   </script>
 </body>
 </html>

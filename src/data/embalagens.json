@@ -1,0 +1,41 @@
+{
+  "_aviso": "Catálogo de EXEMPLO. Os códigos usam o prefixo GS1 200-299, reservado para uso interno, e não correspondem a nenhum produto à venda. Os pesos são aproximados. No piloto, troque por pesos medidos ou por uma base de embalagens com fonte.",
+  "embalagens": [
+    {
+      "codigo": "2000000000015",
+      "item": "Garrafa PET 2 L",
+      "resina": "PET",
+      "gramas": 45
+    },
+    {
+      "codigo": "2000000000022",
+      "item": "Garrafa PET 600 ml",
+      "resina": "PET",
+      "gramas": 22
+    },
+    {
+      "codigo": "2000000000039",
+      "item": "Tampa de garrafa",
+      "resina": "PP",
+      "gramas": 2
+    },
+    {
+      "codigo": "2000000000046",
+      "item": "Pote de sorvete 2 L",
+      "resina": "PP",
+      "gramas": 60
+    },
+    {
+      "codigo": "2000000000053",
+      "item": "Frasco de amaciante 2 L",
+      "resina": "PEAD",
+      "gramas": 85
+    },
+    {
+      "codigo": "2000000000060",
+      "item": "Bandeja de isopor",
+      "resina": "PS",
+      "gramas": 8
+    }
+  ]
+}

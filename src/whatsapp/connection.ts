@@ -24,6 +24,7 @@ export interface MensagemRecebida {
   texto?: string;
   audio?: { buffer: Buffer; mime: string };
   imagem?: { buffer: Buffer; mime: string };
+  local?: { lat: number; lng: number };
 }
 
 export type AoReceber = (msg: MensagemRecebida) => Promise<void>;
@@ -118,6 +119,12 @@ export class WhatsApp {
         };
       case 'audioMessage':
         return { jid, audio: { buffer: await baixar(), mime: conteudo.audioMessage?.mimetype ?? 'audio/ogg' } };
+      case 'locationMessage':
+      case 'liveLocationMessage': {
+        const l = conteudo.locationMessage ?? conteudo.liveLocationMessage;
+        if (typeof l?.degreesLatitude !== 'number' || typeof l?.degreesLongitude !== 'number') return null;
+        return { jid, local: { lat: l.degreesLatitude, lng: l.degreesLongitude } };
+      }
       case 'buttonsResponseMessage':
         return { jid, texto: conteudo.buttonsResponseMessage?.selectedDisplayText ?? '' };
       case 'listResponseMessage':

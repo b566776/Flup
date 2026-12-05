@@ -31,7 +31,7 @@ const whatsapp = new WhatsApp(config.authDir, async (msg) => {
       }
     }
     await whatsapp.digitando(msg.jid);
-    const respostas = await atender({ jid: msg.jid, texto, imagem: msg.imagem }, nucleo.deps);
+    const respostas = await atender({ jid: msg.jid, texto, imagem: msg.imagem, local: msg.local }, nucleo.deps);
     for (const r of respostas) await whatsapp.enviar(msg.jid, r);
   });
   filas.set(

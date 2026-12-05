@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { config } from '../src/config.js';
 import { TIPOS, type TipoMaterial } from '../src/ai/classify.js';
+import type { Descarte, Lote, Resina } from '../src/store.js';
 
 const forcar = process.argv.includes('--force');
 const arquivo = config.dbFile;
@@ -231,54 +232,169 @@ for (const r of rets) {
   r.concluidaEm = depois(r.criadoEm, 1, 4);
 }
 
-// Só material já recolhido vira fardo. O que está aguardando coordenador ainda não entrou.
-const lotes: {
-  id: string;
-  material: TipoMaterial;
-  pesoKg: number;
-  protocolos: string[];
-  cooperativa: string;
-  status: string;
-  criadoEm: string;
-  industrializadoEm?: string;
-}[] = [];
+// ---------- BAGS, PONTOS DE ENTREGA E DESTINO ----------
+// Plástico de casa vai para o bag da resina dominante. Simplificação: na esteira real ele se divide.
+const resinaDe = (): Resina => {
+  const x = rnd();
+  return x < 0.55 ? 'PET' : x < 0.8 ? 'PEAD' : 'PP';
+};
+const tag = () =>
+  `E280-1160-${Math.floor(rnd() * 0xffff).toString(16).toUpperCase().padStart(4, '0')}-${Math.floor(rnd() * 0xffff).toString(16).toUpperCase().padStart(4, '0')}`;
 
-const grupos = new Map<string, RetiradaSeed[]>();
+interface PontoSeed { id: string; lat: number; lng: number; raioM: number; resina: Resina; cooperativa: string }
+interface EmbalagemSeed { codigo: string; item: string; resina: Resina; gramas: number }
+const pontos = (JSON.parse(readFileSync(new URL('../src/data/pontos.json', import.meta.url), 'utf8')) as { pontos: PontoSeed[] }).pontos;
+const embalagens = (JSON.parse(readFileSync(new URL('../src/data/embalagens.json', import.meta.url), 'utf8')) as { embalagens: EmbalagemSeed[] }).embalagens;
+
+interface Grupo {
+  mes: string;
+  material: TipoMaterial;
+  resina?: Resina;
+  retiradas: RetiradaSeed[];
+  descartes: Descarte[];
+  /** Peso dos containers recolhidos, inclusive o que foi jogado sem registro. */
+  containerKg: number;
+  ultimaEntrada: string;
+}
+const grupos = new Map<string, Grupo>();
+const grupo = (mes: string, material: TipoMaterial, resina: Resina | undefined, quando: string): Grupo => {
+  const chave = `${mes}|${material}|${resina ?? ''}`;
+  let g = grupos.get(chave);
+  if (!g) {
+    g = { mes, material, resina, retiradas: [], descartes: [], containerKg: 0, ultimaEntrada: quando };
+    grupos.set(chave, g);
+  }
+  if (quando > g.ultimaEntrada) g.ultimaEntrada = quando;
+  return g;
+};
+
 for (const r of rets) {
   if (r.status !== 'concluida') continue;
-  const chave = `${r.criadoEm.slice(0, 7)}|${r.tipo}`;
-  const lista = grupos.get(chave) ?? [];
-  lista.push(r);
-  grupos.set(chave, lista);
+  grupo(r.concluidaEm!.slice(0, 7), r.tipo, r.tipo === 'Plástico' ? resinaDe() : undefined, r.concluidaEm!).retiradas.push(r);
 }
 
-const mesCorrente = new Date().toISOString().slice(0, 7);
+// Descartes em ponto de entrega: alguns por mês, de contatos de exemplo, sempre dentro da cerca.
+const descartes: Descarte[] = [];
+let seqDescarte = 0;
+const linhasDescarte: Omit<Descarte, 'protocolo'>[] = [];
+for (let mesesAtras = 11; mesesAtras >= 0; mesesAtras--) {
+  for (const ponto of pontos) {
+    const itens = embalagens.filter((e) => e.resina === ponto.resina);
+    const quantos = inteiro(2, 5);
+    for (let n = 0; n < quantos; n++) {
+      const e = escolher(itens);
+      const quando = dataNoMes(mesesAtras);
+      // Até 70% do raio, em direção aleatória: um GPS de celular dentro da cerca.
+      const dist = Math.round(rnd() * ponto.raioM * 0.7);
+      const ang = rnd() * 2 * Math.PI;
+      linhasDescarte.push({
+        jid: escolher(jids),
+        ponto: ponto.id,
+        codigoBarras: e.codigo,
+        item: e.item,
+        resina: e.resina,
+        gramas: e.gramas,
+        lat: ponto.lat + (dist * Math.sin(ang)) / 111_320,
+        lng: ponto.lng + (dist * Math.cos(ang)) / (111_320 * Math.cos((ponto.lat * Math.PI) / 180)),
+        distanciaM: dist,
+        criadoEm: iso(quando),
+      });
+    }
+  }
+}
+linhasDescarte.sort((a, b) => a.criadoEm.localeCompare(b.criadoEm));
+for (const d of linhasDescarte) descartes.push({ ...d, protocolo: `DC-${String(++seqDescarte).padStart(5, '0')}` });
+
+// Cada container é recolhido uma vez por mês, no começo do mês seguinte. O do mês corrente
+// ainda está cheio no ponto: é ele que a demonstração recolhe.
+const mesCorrente = iso(hoje).slice(0, 7);
+for (const ponto of pontos) {
+  const porMes = new Map<string, Descarte[]>();
+  for (const d of descartes.filter((x) => x.ponto === ponto.id)) {
+    const mes = d.criadoEm.slice(0, 7);
+    if (mes === mesCorrente) continue;
+    porMes.set(mes, [...(porMes.get(mes) ?? []), d]);
+  }
+  for (const [mes, lista] of porMes) {
+    const [a, m] = mes.split('-').map(Number) as [number, number];
+    const coleta = new Date(a, m, inteiro(1, 5), inteiro(8, 16), inteiro(0, 59));
+    const coletadoEm = iso(coleta.getTime() > hoje.getTime() ? hoje : coleta);
+    const g = grupo(coletadoEm.slice(0, 7), 'Plástico', ponto.resina, coletadoEm);
+    for (const d of lista) d.coletadoEm = coletadoEm;
+    g.descartes.push(...lista);
+    g.containerKg += inteiro(40, 140);
+  }
+}
+
+const mesAnterior = iso(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 15)).slice(0, 7);
+const ETAPAS = ['triagem', 'lavagem', 'trituracao', 'extrusao', 'pellet'] as const;
+const lotes: Lote[] = [];
 let seqLote = 0;
-for (const chave of [...grupos.keys()].sort()) {
-  const doGrupo = grupos.get(chave)!;
-  const [mes, material] = chave.split('|') as [string, TipoMaterial];
+
+for (const g of [...grupos.values()].sort((a, b) => a.ultimaEntrada.localeCompare(b.ultimaEntrada))) {
   const id = `LT-${String(++seqLote).padStart(4, '0')}`;
-  // O fardo só fecha depois que a última retirada dele chegou ao galpão.
-  const ultima = doGrupo[doGrupo.length - 1]!;
-  const fechado = depois(ultima.concluidaEm ?? ultima.criadoEm, 2, 9);
-  // O mês corrente e o anterior ainda não foram industrializados: dão o estado intermediário da cadeia.
-  const mesAnterior = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toISOString().slice(0, 7);
-  const antigo = mes < mesAnterior;
-  lotes.push({
+  // Papel vai para uma cooperativa que só registra entrada e saída: o rastreio não inventa o meio.
+  const entradaSaida = g.material === 'Papel e papelão';
+  const recente = g.mes >= mesAnterior;
+  // O bag de plástico mais recente ainda está aberto, recebendo material na esteira.
+  const aberto = recente && g.material === 'Plástico' && g.mes === mesCorrente;
+  const fechado = depois(g.ultimaEntrada, 2, 9);
+  const entradas: Record<string, string> = {};
+  for (const r of g.retiradas) entradas[r.protocolo] = r.concluidaEm!;
+  for (const d of g.descartes) entradas[d.protocolo] = d.coletadoEm!;
+
+  const lote: Lote = {
     id,
-    material,
-    pesoKg: doGrupo.reduce((t, r) => t + (r.pesoKg ?? 0), 0),
-    protocolos: doGrupo.map((r) => r.protocolo),
-    cooperativa: 'Cooperativa Giro · Ceilândia',
-    status: antigo ? 'industrializado' : 'enfardado',
-    criadoEm: fechado,
-    // A indústria leva semanas para transformar o fardo. Fardo recente ainda não passou por isso.
-    industrializadoEm: antigo ? depois(fechado, 15, 45) : undefined,
-  });
-  for (const r of doGrupo) r.lote = id;
+    material: g.material,
+    resina: g.resina,
+    pesoKg: g.retiradas.reduce((t, r) => t + (r.pesoKg ?? 0), 0) + g.containerKg,
+    protocolos: g.retiradas.map((r) => r.protocolo),
+    descartes: g.descartes.map((d) => d.protocolo),
+    entradas,
+    cooperativa: entradaSaida ? 'Cooperativa Recicla Sol Nascente' : 'Cooperativa Giro · Ceilândia',
+    processo: entradaSaida ? 'entrada_saida' : 'completo',
+    tag: tag(),
+    status: aberto ? 'em_triagem' : 'enfardado',
+    eventos: [],
+    criadoEm: aberto ? g.ultimaEntrada : fechado,
+  };
+
+  if (!aberto && !entradaSaida) {
+    // Bag recente para no meio do processo; bag antigo passa por todas as etapas.
+    // Só plástico passa por lavagem, trituração, extrusão e pellet; o resto sai enfardado.
+    const etapas = g.material === 'Plástico' ? ETAPAS : ETAPAS.slice(0, 1);
+    const ate = recente ? Math.min(2, etapas.length) : etapas.length;
+    let quando = fechado;
+    for (const etapa of etapas.slice(0, ate)) {
+      lote.eventos!.push({ etapa, em: quando, tag: etapa === 'pellet' ? tag() : undefined });
+      quando = depois(quando, 1, 4);
+    }
+    if (g.material === 'Plástico' && ate === ETAPAS.length) {
+      lote.status = 'industrializado';
+      lote.industrializadoEm = lote.eventos!.at(-1)!.em;
+    }
+  }
+  lotes.push(lote);
+  for (const r of g.retiradas) r.lote = id;
+  for (const d of g.descartes) d.lote = id;
 }
 
-// Catálogo de produtos: cada um consome lotes já industrializados do seu material.
+// Os bags antigos precisam de destino. Primeiro o aterro, que é o que ninguém quer ver mas existe.
+const antigos = lotes.filter((l) => l.criadoEm.slice(0, 7) < mesAnterior);
+const MOTIVOS_ATERRO = [
+  'rejeito da triagem: material misturado, sujo de resto de comida',
+  'sem comprador para este tipo de plástico no período',
+];
+for (const l of antigos) {
+  const aterro = l.material === 'Misturado' || (l.resina === 'PEAD' && rnd() < 0.25);
+  if (!aterro) continue;
+  l.eventos = l.processo === 'completo' ? l.eventos!.slice(0, 1) : l.eventos;
+  l.industrializadoEm = undefined;
+  l.status = 'aterro';
+  l.destino = { tipo: 'aterro', motivo: l.material === 'Misturado' ? MOTIVOS_ATERRO[0]! : MOTIVOS_ATERRO[1]!, em: depois(l.criadoEm, 3, 12) };
+}
+
+// Catálogo de produtos: cada um consome bags antigos do seu material que não foram para o aterro.
 interface ItemCatalogo {
   id: string;
   nome: string;
@@ -297,43 +413,27 @@ const catalogo = (
   JSON.parse(readFileSync(new URL('../src/data/produtos.json', import.meta.url), 'utf8')) as { produtos: ItemCatalogo[] }
 ).produtos;
 
-// Peso ainda não consumido de cada lote. Nenhum produto pode usar mais do que sobrou.
-const restante = new Map<string, number>();
-for (const l of lotes) if (l.status === 'industrializado') restante.set(l.id, l.pesoKg);
+const livre = (l: Lote) => !l.destino;
 
-const porMaterial = new Map<TipoMaterial, typeof lotes>();
-for (const l of lotes) {
-  if (l.status !== 'industrializado') continue;
-  const lista = porMaterial.get(l.material) ?? [];
-  lista.push(l);
-  porMaterial.set(l.material, lista);
-}
-
-// Divide o material disponível entre os produtos daquele tipo, em vez de o primeiro levar tudo.
-const quantosUsam = new Map<TipoMaterial, number>();
-for (const item of catalogo) quantosUsam.set(item.material, (quantosUsam.get(item.material) ?? 0) + 1);
-
+const pronto = (l: Lote) => l.industrializadoEm ?? l.criadoEm;
 const produtos = [];
 for (const item of catalogo) {
-  const fila = (porMaterial.get(item.material) ?? []).filter((l) => (restante.get(l.id) ?? 0) > 0);
+  const fila = antigos.filter((l) => livre(l) && l.material === item.material);
   if (!fila.length) continue;
-
-  const cota = Math.max(1, Math.floor(fila.length / (quantosUsam.get(item.material) ?? 1)));
-  const usados = fila.slice(0, Math.max(2, Math.min(cota, fila.length)));
-  const pesoDisponivel = usados.reduce((t, l) => t + (restante.get(l.id) ?? 0), 0);
-  const unidades = Math.max(1, Math.floor(pesoDisponivel / item.pesoKgPorUnidade));
+  // Divide os bags do material entre os produtos daquele tipo, em vez de o primeiro levar tudo.
+  // Produto local é a exceção, não a regra: um bag por produto, o mais pesado. O resto é vendido.
+  const usados = [...fila].sort((a, b) => b.pesoKg - a.pesoKg).slice(0, 1);
+  const pesoDisponivel = usados.reduce((t, l) => t + l.pesoKg, 0);
+  const unidades = Math.floor(pesoDisponivel / item.pesoKgPorUnidade);
+  if (unidades < 1) continue;
   // Arredonda: pesoKgPorUnidade fracionário acumula erro de ponto flutuante.
-  const pesoKgUsado = Math.round(Math.min(pesoDisponivel, unidades * item.pesoKgPorUnidade) * 100) / 100;
-
-  // Baixa o peso usado dos lotes, na ordem.
-  let aBaixar = pesoKgUsado;
+  const pesoKgUsado = Math.round(unidades * item.pesoKgPorUnidade * 100) / 100;
+  const feitoEm = depois(usados.map(pronto).sort().at(-1)!, 5, 25);
   for (const l of usados) {
-    const disponivel = restante.get(l.id) ?? 0;
-    const tira = Math.min(disponivel, aBaixar);
-    restante.set(l.id, disponivel - tira);
-    aBaixar -= tira;
+    l.destino = { tipo: 'marketplace', empresa: item.fabricante, uf: 'DF', em: feitoEm };
+    l.status = 'industrializado';
+    l.industrializadoEm ??= feitoEm;
   }
-
   produtos.push({
     id: item.id,
     nome: item.nome,
@@ -348,13 +448,24 @@ for (const item of catalogo) {
     lotes: usados.map((l) => l.id),
     pesoKgUsado,
     unidades,
-    // O produto sai da fábrica depois que o último fardo dele foi industrializado.
-    criadoEm: depois(
-      usados.map((l) => l.industrializadoEm ?? l.criadoEm).sort().at(-1)!,
-      5,
-      25,
-    ),
+    criadoEm: feitoEm,
   });
+}
+
+// O resto é vendido. Compradores descritos por tipo e cidade, sem nome de empresa real.
+const COMPRADORES: Record<TipoMaterial, [string, string][]> = {
+  'Plástico': [['Recicladora de PET · Anápolis', 'GO'], ['Fábrica de embalagens · Goiânia', 'GO'], ['Indústria de resinas · Campinas', 'SP']],
+  'Papel e papelão': [['Fábrica de papelão ondulado · Goiânia', 'GO'], ['Indústria de papel · Mogi das Cruzes', 'SP']],
+  'Vidro': [['Vidraria · São Paulo', 'SP']],
+  'Metal': [['Sucataria · Ceilândia', 'DF'], ['Siderúrgica · Sete Lagoas', 'MG']],
+  'Longa vida': [['Recicladora de longa vida · Piracicaba', 'SP']],
+  'Misturado': [['Sucataria · Ceilândia', 'DF']],
+  'Não reciclável': [['Sucataria · Ceilândia', 'DF']],
+};
+for (const l of antigos.filter(livre)) {
+  const [empresa, uf] = escolher(COMPRADORES[l.material]);
+  l.destino = { tipo: 'industria', empresa, uf, em: depois(pronto(l), 5, 20) };
+  l.status = 'vendido';
 }
 
 const dados = {
@@ -363,7 +474,8 @@ const dados = {
   retiradas,
   lotes,
   produtos,
-  sequencia: { atendimento: seqAtendimento, retirada: seqRetirada },
+  descartes,
+  sequencia: { atendimento: seqAtendimento, retirada: seqRetirada, descarte: seqDescarte },
 };
 
 mkdirSync(dirname(arquivo), { recursive: true });
@@ -378,4 +490,8 @@ console.log(`  ${atendimentos.length} atendimentos · ${abertos} abertos na fila
 const kg = lotes.reduce((t, l) => t + l.pesoKg, 0);
 console.log(`  ${lotes.length} lotes · ${kg} kg pesados no galpão`);
 console.log(`  ${produtos.length} produtos no marketplace, ligados aos lotes`);
+const pendentes = descartes.filter((d) => !d.lote).length;
+console.log(`  ${descartes.length} descartes em ponto de entrega · ${pendentes} ainda nos containers`);
+const porDestino = (t: string) => lotes.filter((l) => l.destino?.tipo === t).reduce((s, l) => s + l.pesoKg, 0);
+console.log(`  destino: ${porDestino('marketplace')} kg produto · ${porDestino('industria')} kg indústria · ${porDestino('aterro')} kg aterro`);
 console.log('Apague o arquivo para zerar antes de atender gente de verdade.');

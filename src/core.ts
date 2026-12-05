@@ -3,6 +3,7 @@ import { classificarFoto } from './ai/classify.js';
 import { chatJson, chatJsonComImagem } from './ai/llm.js';
 import { config } from './config.js';
 import type { Dependencias } from './flows/gerador.js';
+import { carregarEmbalagens, carregarPontos } from './pontos.js';
 import { BaseDeRegras } from './rules/search.js';
 import { Store } from './store.js';
 
@@ -28,6 +29,8 @@ export function montarNucleo() {
     nomeBot: config.botName,
     responder,
     classificar: (imagem, mime) => classificarFoto(imagem, mime, chatJsonComImagem),
+    pontos: carregarPontos(),
+    embalagens: carregarEmbalagens(),
   };
 
   return { store, base, responder, deps };
