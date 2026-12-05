@@ -4,6 +4,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import type { Nucleo } from '../core.js';
+import { verificarIntegridade } from '../auditoria.js';
+import { calcularEsg, gerarRelatorioEsgMarkdown } from '../esg.js';
 import { parteDoGerador } from '../rastreio.js';
 import { registrarPainelWeb } from '../web/panel.js';
 
@@ -28,7 +30,7 @@ const erro = (mensagem: string) => ({ content: [{ type: 'text' as const, text: m
 
 export function criarServidorMcp(nucleo: Nucleo, whatsapp: Envio): McpServer {
   const { store, base, responder } = nucleo;
-  const server = new McpServer({ name: 'nucleo-reciclagem', version: '0.1.0' });
+  const server = new McpServer({ name: 'flup-reciclagem', version: '0.1.0' });
 
   server.registerTool(
     'consultar_regras',
@@ -145,6 +147,59 @@ export function criarServidorMcp(nucleo: Nucleo, whatsapp: Envio): McpServer {
           const parte = parteDoGerador(meuPeso, p, (id) => store.lote(id)?.pesoKg);
           return { id: p.id, nome: p.nome, fabricante: p.fabricante, entradaTotalKg: parte.entradaTotalKg, suaParteKg: parte.suaParteKg };
         }),
+      });
+    },
+  );
+
+  server.registerTool(
+    'relatorio_esg',
+    {
+      title: 'Relatório ESG e CO₂ evitado',
+      description:
+        'Calcula indicadores ESG (Ambiental, Social e Governança) exclusivamente sobre retiradas concluídas e pesadas em balança, ' +
+        'incluindo CO₂ evitado por material e por Região Administrativa do DF.',
+      inputSchema: {
+        formato: z.enum(['json', 'markdown']).optional().describe('Formato da saída: json (padrão) ou markdown'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ formato }) => {
+      const relatorio = calcularEsg({
+        retiradas: store.listarRetiradas(),
+        lotes: store.listarLotes(),
+        produtos: store.listarProdutos(),
+        trilha: store.listarTrilha(),
+      });
+      if (formato === 'markdown') {
+        return { content: [{ type: 'text' as const, text: gerarRelatorioEsgMarkdown(relatorio) }] };
+      }
+      return json(relatorio);
+    },
+  );
+
+  server.registerTool(
+    'consultar_auditoria',
+    {
+      title: 'Consultar trilha auditável SHA-256',
+      description:
+        'Verifica a integridade criptográfica (cadeia SHA-256) da trilha de rastreabilidade e lista os eventos registrados.',
+      inputSchema: {
+        referenciaId: z.string().optional().describe('Protocolo ou ID do lote para filtrar, ex.: RT-00001 ou LT-0001'),
+        limite: z.number().int().min(1).max(200).optional().describe('Número máximo de eventos recentes a retornar'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ referenciaId, limite }) => {
+      const trilhaCompleta = store.listarTrilha();
+      const integridade = verificarIntegridade(trilhaCompleta);
+      const filtrados = referenciaId ? store.listarTrilha(referenciaId) : trilhaCompleta;
+      const maximo = limite ?? 50;
+      const eventos = filtrados.slice(-maximo);
+      return json({
+        integridade,
+        totalEventos: trilhaCompleta.length,
+        totalFiltrado: filtrados.length,
+        eventos,
       });
     },
   );

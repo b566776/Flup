@@ -4,9 +4,11 @@ import { createRequire } from 'node:module';
 import express, { type Express, type Request, type Response } from 'express';
 import { config } from '../config.js';
 import type { Nucleo } from '../core.js';
+import { verificarIntegridade } from '../auditoria.js';
+import { calcularEsg, gerarRelatorioEsgMarkdown } from '../esg.js';
 import { atender } from '../flows/gerador.js';
 import type { Envio } from '../mcp/server.js';
-import { parteDoGerador } from '../rastreio.js';
+import { formatarPesoContribuicao, parteDoGerador } from '../rastreio.js';
 
 const require = createRequire(import.meta.url);
 const QRCode = require('qrcode-terminal/vendor/QRCode') as new (
@@ -262,6 +264,63 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
     res.json({ total: nucleo.store.listarLotes().length, lotes: nucleo.store.listarLotes() });
   });
 
+  /** Emite certificação de origem de um lote enfardado/industrializado e registra na trilha SHA-256. */
+  app.post('/api/lotes/:id/certificar', (req: Request, res: Response) => {
+    const id = String(req.params.id ?? '');
+    const certificadora = typeof req.body?.certificadora === 'string' ? req.body.certificadora : undefined;
+    const observacao = typeof req.body?.observacao === 'string' ? req.body.observacao : undefined;
+    const resultado = nucleo.store.certificarLote(id, { certificadora, observacao });
+    if (!resultado.ok) {
+      res.status(resultado.codigo).json({ erro: resultado.erro });
+      return;
+    }
+    res.json({
+      ok: true,
+      lote: resultado.lote,
+      evento: resultado.evento,
+      integridade: verificarIntegridade(nucleo.store.listarTrilha()),
+    });
+  });
+
+  app.get('/api/esg', (_req: Request, res: Response) => {
+    const relatorio = calcularEsg({
+      retiradas: nucleo.store.listarRetiradas(),
+      lotes: nucleo.store.listarLotes(),
+      produtos: nucleo.store.listarProdutos(),
+      trilha: nucleo.store.listarTrilha(),
+    });
+    res.json(relatorio);
+  });
+
+  app.get('/api/esg/relatorio', (req: Request, res: Response) => {
+    const relatorio = calcularEsg({
+      retiradas: nucleo.store.listarRetiradas(),
+      lotes: nucleo.store.listarLotes(),
+      produtos: nucleo.store.listarProdutos(),
+      trilha: nucleo.store.listarTrilha(),
+    });
+    const md = gerarRelatorioEsgMarkdown(relatorio);
+    if (req.query.download === '1' || req.query.download === 'true') {
+      res.setHeader('Content-Disposition', 'attachment; filename="relatorio-esg-flup.md"');
+    }
+    res.type('text/markdown; charset=utf-8').send(md);
+  });
+
+  app.get('/api/auditoria', (req: Request, res: Response) => {
+    const referenciaId = typeof req.query.referenciaId === 'string' ? req.query.referenciaId.trim() : '';
+    const limiteRaw = Number.parseInt(String(req.query.limite ?? ''), 10);
+    const trilhaCompleta = nucleo.store.listarTrilha();
+    const integridade = verificarIntegridade(trilhaCompleta);
+    const filtrados = referenciaId ? nucleo.store.listarTrilha(referenciaId) : trilhaCompleta;
+    const eventos = Number.isInteger(limiteRaw) && limiteRaw > 0 ? filtrados.slice(-limiteRaw) : filtrados;
+    res.json({
+      integridade,
+      totalEventos: trilhaCompleta.length,
+      totalFiltrado: filtrados.length,
+      eventos,
+    });
+  });
+
   /** A cadeia inteira de um protocolo: o que o gerador entregou e no que isso virou. */
   app.get('/api/rastrear', (req: Request, res: Response) => {
     const protocolo = String(req.query.protocolo ?? '').trim().toUpperCase();
@@ -280,6 +339,10 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
     const produtos = lote ? nucleo.store.produtosDoLote(lote.id) : [];
 
     const meuPeso = retirada.pesoKg ?? 0;
+    const trilhaCompleta = nucleo.store.listarTrilha();
+    const refs = new Set<string>([retirada.protocolo, ...(lote ? [lote.id] : []), ...produtos.map((p) => p.id)]);
+    const trilhaAuditoria = trilhaCompleta.filter((e) => refs.has(e.referenciaId));
+    const integridadeTrilha = verificarIntegridade(trilhaCompleta);
 
     res.json({
       protocolo,
@@ -292,9 +355,18 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
       ],
       retirada,
       lote: lote ?? null,
+      certificacao: lote?.certificacao ?? null,
+      trilhaAuditoria,
+      integridadeTrilha,
       produtos: produtos.map((p) => {
         const parte = parteDoGerador(meuPeso, p, (id) => nucleo.store.lote(id)?.pesoKg);
-        return { ...p, entradaTotalKg: parte.entradaTotalKg, suaParteKg: parte.suaParteKg, suaParteTexto: parte.suaParteTexto };
+        return {
+          ...p,
+          entradaTotalKg: parte.entradaTotalKg,
+          suaParteKg: parte.suaParteKg,
+          suaParteTexto: parte.suaParteTexto,
+          suaParteFormatada: meuPeso > 0 ? formatarPesoContribuicao(parte.suaParteKg) : null,
+        };
       }),
     });
   });
@@ -307,25 +379,40 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
       return;
     }
 
-    const protocolos = produto.lotes.flatMap((id) => nucleo.store.lote(id)?.protocolos ?? []);
-    const porJid = new Map<string, string[]>();
+    const protocolos = new Set(produto.lotes.flatMap((id) => nucleo.store.lote(id)?.protocolos ?? []));
+    const porJid = new Map<string, { protocolos: string[]; pesoTotalKg: number }>();
     for (const pr of protocolos) {
       const r = nucleo.store.retirada(pr);
       if (!r) continue;
-      porJid.set(r.jid, [...(porJid.get(r.jid) ?? []), pr]);
+      const atual = porJid.get(r.jid) ?? { protocolos: [], pesoTotalKg: 0 };
+      atual.protocolos.push(pr);
+      if (r.status === 'concluida' && typeof r.pesoKg === 'number' && Number.isFinite(r.pesoKg) && r.pesoKg > 0) {
+        atual.pesoTotalKg += r.pesoKg;
+      }
+      porJid.set(r.jid, atual);
     }
 
     let enviados = 0;
     const falhas: string[] = [];
-    for (const [jid, seus] of porJid) {
-      const texto = [
+    for (const [jid, info] of porJid) {
+      const linhas = [
         `Boa notícia! O material que você separou virou *${produto.nome}*.`,
         '',
         `Fabricante: ${produto.fabricante}`,
-        `Seus pedidos neste lote: ${seus.join(', ')}`,
-        '',
-        'Obrigado por separar direito — é isso que faz o material valer.',
-      ].join('\n');
+        `Seus pedidos neste lote: ${info.protocolos.join(', ')}`,
+      ];
+
+      if (info.pesoTotalKg > 0) {
+        const parte = parteDoGerador(info.pesoTotalKg, produto, (id) => nucleo.store.lote(id)?.pesoKg);
+        if (parte.suaParteKg > 0) {
+          const pesoFmt = formatarPesoContribuicao(parte.suaParteKg);
+          const pct = Math.round(parte.fracao * 1000) / 10;
+          linhas.push(`Sua contribuição: *${pesoFmt}* (${pct}% do material deste produto)`);
+        }
+      }
+
+      linhas.push('', 'Obrigado por separar direito — é isso que faz o material valer.');
+      const texto = linhas.join('\n');
 
       if (ehSimulado(jid)) {
         obterHistorico(jid).push({ de: 'bot', texto, em: new Date().toISOString() });

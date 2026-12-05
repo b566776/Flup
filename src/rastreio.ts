@@ -41,3 +41,18 @@ export function parteDoGerador(
     suaParteTexto: `${Math.round(fracao * 1000) / 10}% do material deste produto veio de você`,
   };
 }
+
+/**
+ * Formata a contribuição em peso de forma legível para o cidadão:
+ * usa gramas (`g`) quando menor que 1 kg e quilogramas (`kg`) a partir de 1 kg.
+ */
+export function formatarPesoContribuicao(kg: number): string {
+  if (!Number.isFinite(kg) || kg <= 0) return '0 g';
+  if (kg < 1) {
+    const gramas = Math.round(kg * 1000);
+    if (gramas >= 1000) return '1 kg';
+    return `${gramas} g`;
+  }
+  const arredondado = Math.round(kg * 100) / 100;
+  return `${arredondado} kg`;
+}

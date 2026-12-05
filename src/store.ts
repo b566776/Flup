@@ -1,6 +1,14 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { TipoMaterial } from './ai/classify.js';
+import {
+  CERTIFICADORA_PADRAO,
+  criarCertificacao,
+  criarEventoTrilha,
+  type CertificacaoOrigem,
+  type EventoTrilha,
+  type TipoEventoTrilha,
+} from './auditoria.js';
 
 /**
  * Armazenamento em um arquivo JSON. Suficiente para o protótipo e para o piloto
@@ -17,12 +25,14 @@ export type Estado =
   | 'retirada_volume'
   | 'retirada_endereco'
   | 'retirada_janela'
+  | 'rastrear'
   | 'humano';
 
 export interface Rascunho {
   tipo?: TipoMaterial;
   descricao?: string;
   classificadoPorIA?: boolean;
+  codigoBarras?: string;
   volume?: string;
 }
 
@@ -73,6 +83,12 @@ export interface Retirada {
   pesoKg?: number;
   /** Lote em que este material foi enfardado, se já foi. */
   lote?: string;
+  /** Código de barras (EAN-8/13/14) informado pelo gerador, se houver. */
+  codigoBarras?: string;
+  /** CEP extraído do endereço da retirada, se reconhecido. */
+  cep?: string;
+  /** Região Administrativa do DF inferida do CEP ou endereço. */
+  regiao?: string;
 }
 
 /** Fardo que a cooperativa monta juntando várias retiradas do mesmo material. */
@@ -88,6 +104,8 @@ export interface Lote {
   criadoEm: string;
   /** Quando a indústria transformou o fardo. Só existe no status industrializado. */
   industrializadoEm?: string;
+  /** Selo de certificação de origem emitido por entidade parceira (ex.: ONG Amigos da Vida). */
+  certificacao?: CertificacaoOrigem;
 }
 
 /** Produto feito com material rastreado, exibido no marketplace. */
@@ -115,6 +133,7 @@ interface Dados {
   retiradas: Retirada[];
   lotes: Lote[];
   produtos: Produto[];
+  trilha: EventoTrilha[];
   sequencia: { atendimento: number; retirada: number };
 }
 
@@ -124,6 +143,7 @@ const vazio = (): Dados => ({
   retiradas: [],
   lotes: [],
   produtos: [],
+  trilha: [],
   sequencia: { atendimento: 0, retirada: 0 },
 });
 
@@ -138,8 +158,12 @@ export class Store {
   /** arquivo = null mantém tudo só em memória (usado nos testes). */
   constructor(private arquivo: string | null) {
     const lido = arquivo && existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, 'utf8')) as Partial<Dados>) : {};
-    // Banco gravado antes de lotes e produtos existirem continua abrindo.
-    this.dados = { ...vazio(), ...lido };
+    // Banco gravado antes de lotes, produtos e trilha existirem continua abrindo.
+    this.dados = {
+      ...vazio(),
+      ...lido,
+      trilha: Array.isArray(lido.trilha) ? lido.trilha : [],
+    };
   }
 
   private salvar(): void {
@@ -215,10 +239,85 @@ export class Store {
 
   criarRetirada(r: Omit<Retirada, 'protocolo' | 'status' | 'criadoEm'>): Retirada {
     const protocolo = `RT-${String(++this.dados.sequencia.retirada).padStart(5, '0')}`;
-    const retirada: Retirada = { ...r, protocolo, status: 'aguardando_coordenador', criadoEm: agora() };
+    const criadoEm = agora();
+    const retirada: Retirada = { ...r, protocolo, status: 'aguardando_coordenador', criadoEm };
     this.dados.retiradas.push(retirada);
-    this.salvar();
+    const detalhes = [
+      retirada.tipo,
+      retirada.volume,
+      retirada.regiao,
+      retirada.codigoBarras ? `EAN ${retirada.codigoBarras}` : undefined,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    this.anexarEventoTrilha('retirada_criada', protocolo, detalhes, criadoEm);
     return retirada;
+  }
+
+  private anexarEventoTrilha(
+    tipo: TipoEventoTrilha,
+    referenciaId: string,
+    resumo: string,
+    timestamp = agora(),
+  ): EventoTrilha {
+    const evento = criarEventoTrilha(this.dados.trilha.at(-1), {
+      tipo,
+      referenciaId,
+      resumo,
+      timestamp,
+    });
+    this.dados.trilha.push(evento);
+    this.salvar();
+    return evento;
+  }
+
+  listarTrilha(referenciaId?: string): EventoTrilha[] {
+    if (!referenciaId) return this.dados.trilha;
+    const chave = referenciaId.trim().toUpperCase();
+    return this.dados.trilha.filter((e) => e.referenciaId.toUpperCase() === chave);
+  }
+
+  certificarLote(
+    id: string,
+    opcoes?: { certificadora?: string; observacao?: string },
+  ):
+    | { ok: true; lote: Lote; evento: EventoTrilha }
+    | { ok: false; codigo: 404 | 409; erro: string } {
+    const chave = id.trim().toUpperCase();
+    const lote = this.lote(chave);
+    if (!lote) {
+      return { ok: false, codigo: 404, erro: `Lote ${chave} não encontrado.` };
+    }
+    if (lote.status === 'em_triagem') {
+      return {
+        ok: false,
+        codigo: 409,
+        erro: `Lote ${chave} ainda está em triagem e só pode ser certificado após enfardamento.`,
+      };
+    }
+    if (lote.certificacao) {
+      return {
+        ok: false,
+        codigo: 409,
+        erro: `Lote ${chave} já foi certificado por ${lote.certificacao.certificadora}.`,
+      };
+    }
+
+    const certificadora = opcoes?.certificadora?.trim() || CERTIFICADORA_PADRAO;
+    const certificadoEm = agora();
+    const evento = this.anexarEventoTrilha(
+      'lote_certificado',
+      lote.id,
+      `Origem certificada por ${certificadora} · ${lote.material} · ${lote.pesoKg} kg`,
+      certificadoEm,
+    );
+    lote.certificacao = criarCertificacao(lote.id, evento.hash, {
+      certificadora,
+      observacao: opcoes?.observacao,
+      certificadoEm,
+    });
+    this.salvar();
+    return { ok: true, lote, evento };
   }
 
   listarRetiradas(status?: Retirada['status']): Retirada[] {

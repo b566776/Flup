@@ -6,7 +6,7 @@ function num(value: string | undefined, fallback: number): number {
 }
 
 export const config = {
-  botName: process.env.BOT_NAME || 'Giro',
+  botName: process.env.BOT_NAME || 'Flup',
   llm: {
     baseUrl: (process.env.LLM_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, ''),
     apiKey: process.env.LLM_API_KEY || '',

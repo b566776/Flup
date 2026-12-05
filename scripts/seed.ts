@@ -12,6 +12,18 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { config } from '../src/config.js';
 import { TIPOS, type TipoMaterial } from '../src/ai/classify.js';
+import {
+  CERTIFICADORA_PADRAO,
+  criarCertificacao,
+  criarEventoTrilha,
+  verificarIntegridade,
+  type CertificacaoOrigem,
+  type EventoTrilha,
+  type TipoEventoTrilha,
+} from '../src/auditoria.js';
+import { calcularEsg } from '../src/esg.js';
+import { extrairLocalizacao } from '../src/localizacao.js';
+import type { Lote, Produto, Retirada } from '../src/store.js';
 
 const forcar = process.argv.includes('--force');
 const arquivo = config.dbFile;
@@ -59,15 +71,29 @@ const JANELAS = ['Manhã (8h às 12h)', 'Tarde (13h às 17h)', 'Qualquer horári
 const MATERIAIS = TIPOS.filter((t) => t !== 'Não reciclável') as readonly TipoMaterial[];
 
 const RUAS = [
-  'QNM 34 conjunto H casa 12, Ceilândia',
-  'QNN 18 conjunto D casa 3, Ceilândia',
-  'EQNP 22/26 bloco B, Ceilândia',
-  'QR 418 conjunto 7 casa 21, Samambaia',
-  'CSB 6 lote 4 loja 2, Taguatinga',
-  'QNM 11 conjunto C casa 8, Ceilândia',
-  'QNP 14 conjunto M casa 30, Ceilândia',
-  'QS 7 rua 210 lote 15, Taguatinga',
+  'QNM 34 conjunto H casa 12, Ceilândia - 72210-340',
+  'QNN 18 conjunto D casa 3, Ceilândia - 72220-180',
+  'EQNP 22/26 bloco B, Ceilândia - 72235-220',
+  'QR 418 conjunto 7 casa 21, Samambaia - 72323-418',
+  'CSB 6 lote 4 loja 2, Taguatinga - 72015-560',
+  'QNM 11 conjunto C casa 8, Ceilândia - 72215-110',
+  'QE 30 conjunto F casa 14, Guará - 71065-060',
+  'QS 7 rua 210 lote 15, Taguatinga - 72025-150',
+  'Rua 25 Norte lote 8, Águas Claras - 71917-180',
 ];
+
+const codigosCatalogo = (
+  JSON.parse(readFileSync(new URL('../src/data/codigos.json', import.meta.url), 'utf8')) as {
+    codigos: Array<{ ean: string; tipo: TipoMaterial; resina: string; descricao: string }>;
+  }
+).codigos;
+
+const codigosPorMaterial = new Map<TipoMaterial, string[]>();
+for (const c of codigosCatalogo) {
+  const atual = codigosPorMaterial.get(c.tipo) ?? [];
+  atual.push(c.ean);
+  codigosPorMaterial.set(c.tipo, atual);
+}
 
 const PERGUNTAS_SEM_FONTE = [
   'posso colocar cápsula de café no reciclável?',
@@ -137,10 +163,14 @@ for (let i = 0; i < 12; i++) {
       fn: () => {
         const tipo = escolher(MATERIAIS);
         const porIA = rnd() < 0.45;
+        const endereco = escolher(RUAS);
+        const loc = extrairLocalizacao(endereco);
+        const eansMaterial = codigosPorMaterial.get(tipo) ?? [];
+        const codigoBarras = !porIA && eansMaterial.length > 0 && rnd() < 0.35 ? escolher(eansMaterial) : undefined;
         retiradas.push({
           protocolo: `RT-${String(++seqRetirada).padStart(5, '0')}`,
           jid: escolher(jids),
-          endereco: escolher(RUAS),
+          endereco,
           tipo,
           descricao: tipo,
           classificadoPorIA: porIA,
@@ -150,6 +180,9 @@ for (let i = 0; i < 12; i++) {
           // Só o coordenador muda isso. Meses antigos já foram atendidos.
           status: mesesAtras === 0 ? 'aguardando_coordenador' : mesesAtras === 1 && rnd() < 0.3 ? 'aguardando_coordenador' : 'concluida',
           criadoEm: iso(quando),
+          ...(codigoBarras ? { codigoBarras } : {}),
+          ...(loc.cep ? { cep: loc.cep } : {}),
+          ...(loc.regiao ? { regiao: loc.regiao } : {}),
         });
       },
     });
@@ -205,13 +238,22 @@ const PESO_POR_VOLUME: Record<string, [number, number]> = {
 
 interface RetiradaSeed {
   protocolo: string;
+  jid: string;
+  endereco: string;
   tipo: TipoMaterial;
+  descricao: string;
+  classificadoPorIA: boolean;
+  confirmadoPeloGerador: boolean;
   volume: string;
-  status: string;
+  janela: string;
+  status: 'aguardando_coordenador' | 'atribuida' | 'concluida' | 'cancelada';
   criadoEm: string;
   concluidaEm?: string;
   pesoKg?: number;
   lote?: string;
+  codigoBarras?: string;
+  cep?: string;
+  regiao?: string;
 }
 
 /** Soma dias a uma data sem passar de hoje, para a cadeia não acontecer no futuro. */
@@ -238,9 +280,10 @@ const lotes: {
   pesoKg: number;
   protocolos: string[];
   cooperativa: string;
-  status: string;
+  status: 'em_triagem' | 'enfardado' | 'vendido' | 'industrializado';
   criadoEm: string;
   industrializadoEm?: string;
+  certificacao?: CertificacaoOrigem;
 }[] = [];
 
 const grupos = new Map<string, RetiradaSeed[]>();
@@ -269,7 +312,7 @@ for (const chave of [...grupos.keys()].sort()) {
     material,
     pesoKg: doGrupo.reduce((t, r) => t + (r.pesoKg ?? 0), 0),
     protocolos: doGrupo.map((r) => r.protocolo),
-    cooperativa: 'Cooperativa Giro · Ceilândia',
+    cooperativa: 'Cooperativa FLUP · Ceilândia',
     status: antigo ? 'industrializado' : 'enfardado',
     criadoEm: fechado,
     // A indústria leva semanas para transformar o fardo. Fardo recente ainda não passou por isso.
@@ -357,12 +400,94 @@ for (const item of catalogo) {
   });
 }
 
+// ---------- TRILHA AUDITÁVEL SHA-256 & CERTIFICAÇÃO DE ORIGEM ----------
+interface PendenciaTrilha {
+  timestamp: string;
+  tipo: TipoEventoTrilha;
+  referenciaId: string;
+  resumo: string;
+  loteParaCertificar?: (typeof lotes)[number];
+}
+
+const eventosPendentes: PendenciaTrilha[] = [];
+
+for (const r of rets) {
+  eventosPendentes.push({
+    timestamp: r.criadoEm,
+    tipo: 'retirada_criada',
+    referenciaId: r.protocolo,
+    resumo: [r.tipo, r.volume, r.regiao, r.codigoBarras ? `EAN ${r.codigoBarras}` : undefined].filter(Boolean).join(' · '),
+  });
+  if (r.status === 'concluida' && r.pesoKg && r.concluidaEm) {
+    eventosPendentes.push({
+      timestamp: r.concluidaEm,
+      tipo: 'retirada_pesada',
+      referenciaId: r.protocolo,
+      resumo: `${r.pesoKg} kg pesados na balança do galpão · ${r.tipo}`,
+    });
+  }
+}
+
+for (const l of lotes) {
+  eventosPendentes.push({
+    timestamp: l.criadoEm,
+    tipo: 'lote_criado',
+    referenciaId: l.id,
+    resumo: `Fardo ${l.material} · ${l.pesoKg} kg · ${l.protocolos.length} retirada(s)`,
+  });
+  // Lotes industrializados nascem certificados; lotes enfardados recentes ficam pendentes para demonstração no painel.
+  if (l.status === 'industrializado') {
+    const certificadoEm = depois(l.criadoEm, 1, 5);
+    eventosPendentes.push({
+      timestamp: certificadoEm,
+      tipo: 'lote_certificado',
+      referenciaId: l.id,
+      resumo: `Origem certificada por ${CERTIFICADORA_PADRAO} · ${l.material} · ${l.pesoKg} kg`,
+      loteParaCertificar: l,
+    });
+  }
+}
+
+for (const p of produtos) {
+  eventosPendentes.push({
+    timestamp: p.criadoEm,
+    tipo: 'produto_criado',
+    referenciaId: p.id,
+    resumo: `${p.nome} (${p.fabricante}) · ${p.pesoKgUsado} kg de ${p.material}`,
+  });
+}
+
+eventosPendentes.sort((a, b) => a.timestamp.localeCompare(b.timestamp) || a.referenciaId.localeCompare(b.referenciaId));
+
+const trilha: EventoTrilha[] = [];
+for (const item of eventosPendentes) {
+  const ev = criarEventoTrilha(trilha.at(-1), {
+    tipo: item.tipo,
+    referenciaId: item.referenciaId,
+    resumo: item.resumo,
+    timestamp: item.timestamp,
+  });
+  trilha.push(ev);
+  if (item.loteParaCertificar) {
+    item.loteParaCertificar.certificacao = criarCertificacao(item.loteParaCertificar.id, ev.hash, {
+      certificadora: CERTIFICADORA_PADRAO,
+      certificadoEm: item.timestamp,
+    });
+  }
+}
+
+const integridade = verificarIntegridade(trilha);
+if (!integridade.valida) {
+  throw new Error(`Falha ao gerar trilha SHA-256 íntegra: ${integridade.motivo}`);
+}
+
 const dados = {
   contatos,
   atendimentos,
   retiradas,
   lotes,
   produtos,
+  trilha,
   sequencia: { atendimento: seqAtendimento, retirada: seqRetirada },
 };
 
@@ -371,11 +496,19 @@ writeFileSync(arquivo, JSON.stringify(dados, null, 2));
 
 const abertos = atendimentos.filter((a) => (a as { status: string }).status === 'aberto').length;
 const aguardando = retiradas.filter((r) => (r as { status: string }).status === 'aguardando_coordenador').length;
-console.log(`Banco de exemplo gravado em ${arquivo}`);
+const esg = calcularEsg({
+  retiradas: rets as Retirada[],
+  lotes: lotes as Lote[],
+  produtos: produtos as Produto[],
+  trilha,
+});
+console.log(`Banco de exemplo FLUP gravado em ${arquivo}`);
 console.log(`  ${Object.keys(contatos).length} contatos (todos @exemplo.local)`);
 console.log(`  ${retiradas.length} retiradas · ${aguardando} aguardando coordenador`);
 console.log(`  ${atendimentos.length} atendimentos · ${abertos} abertos na fila`);
 const kg = lotes.reduce((t, l) => t + l.pesoKg, 0);
-console.log(`  ${lotes.length} lotes · ${kg} kg pesados no galpão`);
+console.log(`  ${lotes.length} lotes (${esg.governanca.lotesCertificados} certificados) · ${kg} kg pesados no galpão`);
 console.log(`  ${produtos.length} produtos no marketplace, ligados aos lotes`);
+console.log(`  ESG: ${esg.totalPesadoKg} kg reciclados · ${esg.co2EvitadoKg} kg CO₂e evitado · ${esg.porRegiao.length} RAs`);
+console.log(`  Auditoria SHA-256: ${trilha.length} eventos · íntegra=${integridade.valida} · último=${integridade.ultimoHash.slice(0, 12)}...`);
 console.log('Apague o arquivo para zerar antes de atender gente de verdade.');

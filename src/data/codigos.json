@@ -1,0 +1,53 @@
+{
+  "_comentario": "Catálogo local de exemplo de códigos de barras EAN-13 para identificação de embalagens sem API externa paga.",
+  "codigos": [
+    {
+      "ean": "7894900011517",
+      "tipo": "Plástico",
+      "resina": "PET (1)",
+      "descricao": "Garrafa PET 2L refrigerante"
+    },
+    {
+      "ean": "7894900700046",
+      "tipo": "Plástico",
+      "resina": "PET (1)",
+      "descricao": "Garrafa PET 500ml água mineral"
+    },
+    {
+      "ean": "7891150056299",
+      "tipo": "Plástico",
+      "resina": "PEAD (2)",
+      "descricao": "Frasco PEAD amaciante ou detergente"
+    },
+    {
+      "ean": "7891025101604",
+      "tipo": "Plástico",
+      "resina": "PP (5)",
+      "descricao": "Pote PP de margarina ou iogurte"
+    },
+    {
+      "ean": "7891991010856",
+      "tipo": "Metal",
+      "resina": "Alumínio",
+      "descricao": "Lata de alumínio 350ml"
+    },
+    {
+      "ean": "7891000100103",
+      "tipo": "Longa vida",
+      "resina": "Cartonado multicamada",
+      "descricao": "Caixa longa vida de leite 1L"
+    },
+    {
+      "ean": "7896005201016",
+      "tipo": "Vidro",
+      "resina": "Vidro transparente",
+      "descricao": "Garrafa de vidro 600ml"
+    },
+    {
+      "ean": "7891098000156",
+      "tipo": "Papel e papelão",
+      "resina": "Papelão ondulado",
+      "descricao": "Caixa de papelão embalagem"
+    }
+  ]
+}

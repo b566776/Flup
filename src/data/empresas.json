@@ -12,6 +12,8 @@
     { "id": "EMP-09", "nome": "Lanchonete Ponto do Açaí", "segmento": "Alimentação", "cidade": "Ceilândia · DF", "desde": "2026-09", "icone": "fa-ice-cream" },
     { "id": "EMP-10", "nome": "Papelaria Estrela", "segmento": "Varejo", "cidade": "Samambaia · DF", "desde": "2026-10", "icone": "fa-pen-ruler" },
     { "id": "EMP-11", "nome": "Academia Corpo Ativo", "segmento": "Serviços", "cidade": "Ceilândia · DF", "desde": "2026-10", "icone": "fa-dumbbell" },
-    { "id": "EMP-12", "nome": "Salão Beleza Natural", "segmento": "Serviços", "cidade": "Ceilândia · DF", "desde": "2026-11", "icone": "fa-scissors" }
+    { "id": "EMP-12", "nome": "Salão Beleza Natural", "segmento": "Serviços", "cidade": "Ceilândia · DF", "desde": "2026-11", "icone": "fa-scissors" },
+    { "id": "EMP-13", "nome": "JK Shopping", "segmento": "Shopping Center", "cidade": "Taguatinga · DF", "desde": "2026-11", "icone": "fa-bag-shopping" },
+    { "id": "EMP-14", "nome": "Taguatinga Shopping", "segmento": "Shopping Center", "cidade": "Taguatinga · DF", "desde": "2026-12", "icone": "fa-bag-shopping" }
   ]
 }

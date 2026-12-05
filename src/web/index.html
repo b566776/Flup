@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Núcleo de Reciclagem · Painel Operacional</title>
+  <title>FLUP · Painel Operacional e ESG</title>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer" />
   <style>
@@ -802,6 +802,33 @@
 
     .empresa-meta { font-size: 11px; color: var(--text-soft); text-align: center; margin-top: -4px; }
 
+    /* ---------- ESG & AUDITORIA ---------- */
+    .pill-red { background: #fdeceb; color: var(--red); }
+    .esg-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 20px; }
+    @media (max-width: 980px) { .esg-pillars { grid-template-columns: 1fr; } }
+    .esg-metric-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .hash-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      background: var(--border-soft);
+      color: var(--ink);
+      padding: 2px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+    .cert-box {
+      background: #f0f9f6;
+      border: 1px solid #cfe9e2;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .btn-sm { padding: 6px 13px; font-size: 12.5px; }
+
     @media (max-width: 860px) {
       .topbar-inner { flex-wrap: wrap; gap: 14px; }
       .search { order: 3; max-width: none; flex-basis: 100%; }
@@ -817,8 +844,8 @@
       <div class="brand">
         <span class="brand-mark"><i class="fa-solid fa-recycle"></i></span>
         <div>
-          <div class="brand-title" id="sidebarBotName">Giro · Reciclagem</div>
-          <div class="brand-sub">Núcleo de atendimento</div>
+          <div class="brand-title" id="sidebarBotName">FLUP · Reciclagem</div>
+          <div class="brand-sub">Logística reversa e rastreabilidade</div>
         </div>
       </div>
 
@@ -839,7 +866,7 @@
           <i class="fa-regular fa-bell"></i>
           <span class="bell-badge" id="bellCount">0</span>
         </button>
-        <div class="avatar" title="Cooperativa">CO</div>
+        <div class="avatar" title="FLUP · Cooperativa">FL</div>
       </div>
     </div>
 
@@ -866,6 +893,9 @@
         <button class="nav-btn" data-view="mercado">
           <i class="fa-solid fa-store"></i> Marketplace
         </button>
+        <button class="nav-btn" data-view="esg">
+          <i class="fa-solid fa-leaf"></i> ESG &amp; Auditoria
+        </button>
         <button class="nav-btn" data-view="config">
           <i class="fa-solid fa-gear"></i> Configurações
         </button>
@@ -878,8 +908,8 @@
     <section id="view-visao" class="view active">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Painel do núcleo</h1>
-          <p class="page-desc">O que a cooperativa recebeu pelo WhatsApp, mês a mês.</p>
+          <h1 class="page-title">Painel FLUP</h1>
+          <p class="page-desc">Logística reversa pelo WhatsApp, rastreabilidade circular e impacto ESG mês a mês.</p>
         </div>
       </div>
 
@@ -1007,7 +1037,7 @@
             <div class="chat-header-info">
               <div class="chat-avatar"><i class="fa-solid fa-recycle"></i></div>
               <div>
-                <div class="chat-name" id="chatBotName">Giro · Cooperativa</div>
+                <div class="chat-name" id="chatBotName">FLUP · Cooperativa</div>
                 <div class="chat-jid" id="chatJidLabel">Sessão: simulador@web.local</div>
               </div>
             </div>
@@ -1022,8 +1052,11 @@
             <button class="chip" onclick="enviarRapido('1')">1 · Dúvida</button>
             <button class="chip" onclick="enviarRapido('Caixa de pizza vai no reciclável?')">Caixa de pizza?</button>
             <button class="chip" onclick="enviarRapido('2')">2 · Retirada</button>
+            <button class="chip" onclick="enviarRapido('7894900011517')">EAN · PET 2L</button>
             <button class="chip" onclick="enviarRapido('pular')">pular foto</button>
             <button class="chip" onclick="enviarRapido('3')">3 · Pessoa</button>
+            <button class="chip" onclick="enviarRapido('4')">4 · Rastrear</button>
+            <button class="chip" onclick="enviarRapido('RT-00001')">RT-00001</button>
             <button class="chip" onclick="enviarRapido('menu')">menu</button>
           </div>
 
@@ -1044,9 +1077,9 @@
           <p class="card-sub">Quatro passos para validar o núcleo inteiro.</p>
           <ol class="qr-steps" style="margin-left: 16px; font-size: 13.3px;">
             <li style="margin-bottom: 9px;">Clique em <strong>Oi</strong> e depois <strong>SIM</strong> para passar pelo consentimento LGPD.</li>
-            <li style="margin-bottom: 9px;">Clique em <strong>2 · Retirada</strong>, depois <strong>pular foto</strong>, escolha material (<code>1</code>), volume (<code>2</code>), digite um endereço e escolha o horário (<code>1</code>). O protocolo aparece em <strong>Retiradas</strong>.</li>
-            <li style="margin-bottom: 9px;">Clique em <strong>3 · Pessoa</strong> para abrir um protocolo na <strong>Fila humana</strong>.</li>
-            <li>Vá na <strong>Fila humana</strong>, responda e encerre: a resposta volta aqui no chat.</li>
+            <li style="margin-bottom: 9px;">Clique em <strong>2 · Retirada</strong>, envie o chip <strong>EAN · PET 2L</strong> (ou <strong>pular foto</strong>), confirme, informe volume, endereço com CEP/RA (ex.: <code>QNM 34, Ceilândia - 72210-340</code>) e horário. O protocolo aparece em <strong>Retiradas</strong>.</li>
+            <li style="margin-bottom: 9px;">Clique em <strong>4 · Rastrear</strong> e depois <strong>RT-00001</strong> para consultar o destino do descarte e a contribuição em <code>kg</code>/<code>g</code>.</li>
+            <li>Clique em <strong>3 · Pessoa</strong> para abrir um protocolo na <strong>Fila humana</strong>, responda e encerre para ver a resposta voltar aqui.</li>
           </ol>
           <div id="previewFotoBox" style="display:none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
             <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-soft); margin-bottom: 8px;">Foto pronta para envio</div>
@@ -1153,6 +1186,54 @@
         <span class="aviso-exemplo"><i class="fa-solid fa-circle-info"></i> catálogo e fotos de exemplo</span>
       </div>
       <div class="prod-grid" id="produtosLista"></div>
+    </section>
+
+    <!-- ============ ESG & AUDITORIA ============ -->
+    <section id="view-esg" class="view">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">ESG &amp; Auditoria</h1>
+          <p class="page-desc">Indicadores Ambientais, Sociais e de Governança calculados exclusivamente sobre peso real de balança, com certificação de origem e cadeia SHA-256.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="carregarEsgEAuditoria()">
+            <i class="fa-solid fa-arrows-rotate"></i> Atualizar
+          </button>
+          <a class="btn btn-primary" href="/api/esg/relatorio?download=1" download="relatorio-esg-flup.md">
+            <i class="fa-solid fa-file-arrow-down"></i> Baixar relatório (.md)
+          </a>
+        </div>
+      </div>
+
+      <div id="esgIntegridadeBanner"></div>
+
+      <div class="esg-pillars" id="esgPilares"></div>
+
+      <div class="two-col" style="margin-bottom: 22px;">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-map-location-dot"></i> Impacto por Região Administrativa (DF)</div>
+          <p class="card-sub">Agregação de retiradas concluídas e pesadas por RA identificada no CEP ou endereço.</p>
+          <div id="esgRegioes"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-recycle"></i> Impacto por Material</div>
+          <p class="card-sub">Peso real de balança e CO₂e evitado segundo fatores conservadores por material.</p>
+          <div id="esgMateriais"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 22px;">
+        <div class="card-title"><i class="fa-solid fa-award"></i> Certificação de Origem dos Lotes</div>
+        <p class="card-sub">Lotes <code>enfardado</code> ou <code>industrializado</code> podem receber o selo de origem (<strong>ONG Amigos da Vida</strong>), gravado com hash na trilha auditável.</p>
+        <div id="esgLotes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-fingerprint"></i> Trilha Auditável (Cadeia SHA-256)</div>
+        <p class="card-sub" id="esgTrilhaSub">Eventos encadeados criptograficamente, prontos para ancoragem futura em blockchain.</p>
+        <div id="esgTrilha"></div>
+      </div>
     </section>
 
     <!-- ============ CONFIGURAÇÕES ============ -->
@@ -1325,7 +1406,7 @@
       return 'fa-recycle';
     }
 
-    const ABAS = ['visao', 'simulador', 'fila', 'retiradas', 'regras', 'mercado', 'config'];
+    const ABAS = ['visao', 'simulador', 'fila', 'retiradas', 'regras', 'mercado', 'esg', 'config'];
 
     function mudarAba(nome) {
       if (!ABAS.includes(nome)) nome = 'visao';
@@ -1338,6 +1419,7 @@
       if (nome === 'retiradas') carregarRetiradas();
       if (nome === 'regras') carregarRegras(document.getElementById('buscaRegrasInput').value);
       if (nome === 'mercado') carregarProdutos();
+      if (nome === 'esg') carregarEsgEAuditoria();
       if (nome === 'simulador') carregarHistoricoSimulador();
     }
 
@@ -1390,8 +1472,9 @@
         const d = await res.json();
         state.minRuleScore = d.minRuleScore;
 
-        document.getElementById('sidebarBotName').textContent = `${d.botName} · Reciclagem`;
-        document.getElementById('chatBotName').textContent = `${d.botName} · Cooperativa`;
+        const marca = String(d.botName || 'Flup').toLowerCase() === 'flup' ? 'FLUP' : d.botName;
+        document.getElementById('sidebarBotName').textContent = `${marca} · Reciclagem`;
+        document.getElementById('chatBotName').textContent = `${marca} · Cooperativa`;
         document.getElementById('infoMinScore').textContent = d.minRuleScore;
 
         const dot = document.getElementById('sidebarDot');
@@ -1653,14 +1736,32 @@
               <div>
                 <div style="font-weight:700;font-size:13.5px;color:#0a5349;">${esc(p.nome)}</div>
                 <div style="font-size:12.5px;color:#0a5349;opacity:.85;">
-                  ${p.suaParteKg} kg dos ${num(p.entradaTotalKg)} kg que entraram neste produto · ${esc(p.suaParteTexto)}
+                  ${esc(p.suaParteFormatada || `${p.suaParteKg} kg`)} dos ${num(p.entradaTotalKg)} kg que entraram neste produto · ${esc(p.suaParteTexto)}
                 </div>
               </div>
             </div>`).join('')}
           </div>`
         : '';
 
-      caixa.innerHTML = `<div class="trilha">${trilha}</div>${comprovante}`;
+      const certHtml = d.certificacao
+        ? `<div class="cert-box">
+            <div><span class="pill pill-green"><i class="fa-solid fa-award"></i> Origem Certificada · ${esc(d.certificacao.certificadora)}</span></div>
+            <div>Selo <strong>${esc(d.certificacao.codigoSelo)}</strong> · emitido em ${dataHora(d.certificacao.certificadoEm)}</div>
+            <div>Hash do evento: <span class="hash-code">${esc(d.certificacao.hashEvento)}</span></div>
+          </div>`
+        : '';
+
+      const ultimoEv = d.trilhaAuditoria && d.trilhaAuditoria.length ? d.trilhaAuditoria[d.trilhaAuditoria.length - 1] : null;
+      const hashHtml = ultimoEv
+        ? `<div style="margin-top:12px;font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="pill ${d.integridadeTrilha?.valida ? 'pill-green' : 'pill-red'}">
+              <i class="fa-solid fa-fingerprint"></i> Cadeia SHA-256 ${d.integridadeTrilha?.valida ? 'íntegra' : 'com divergência'}
+            </span>
+            <span>${d.trilhaAuditoria.length} evento(s) vinculados · último hash: <span class="hash-code">${esc(ultimoEv.hash.slice(0, 20))}…</span></span>
+          </div>`
+        : '';
+
+      caixa.innerHTML = `<div class="trilha">${trilha}</div>${certHtml}${comprovante}${hashHtml}`;
     });
 
     // ---------- HISTÓRIAS DE QUEM FAZ ----------
@@ -1965,17 +2066,40 @@
         return;
       }
 
+      const STATUS_RETIRADA = {
+        aguardando_coordenador: { cls: 'pill-amber', ico: 'fa-hourglass-half', label: 'Aguardando coordenador' },
+        atribuida: { cls: 'pill-blue', ico: 'fa-person-biking', label: 'Atribuída' },
+        concluida: { cls: 'pill-green', ico: 'fa-circle-check', label: 'Concluída' },
+        cancelada: { cls: 'pill-gray', ico: 'fa-ban', label: 'Cancelada' },
+      };
+
       el.innerHTML = itens
         .map((r) => {
           const origem = r.jid.endsWith('@web.local') ? 'Simulador web' : r.jid.replace(/@.*/, '');
+          const st = STATUS_RETIRADA[r.status] || { cls: 'pill-gray', ico: 'fa-circle', label: r.status };
+          const pesoPill = r.pesoKg
+            ? `<span class="pill pill-green"><i class="fa-solid fa-scale-balanced"></i> ${num(r.pesoKg)} kg na balança</span>`
+            : '';
+          const regiaoPill = r.regiao
+            ? `<span class="pill pill-blue"><i class="fa-solid fa-map-pin"></i> ${esc(r.regiao)}</span>`
+            : '';
+          const eanPill = r.codigoBarras
+            ? `<span class="pill pill-gray"><i class="fa-solid fa-barcode"></i> EAN ${esc(r.codigoBarras)}</span>`
+            : '';
+          const origemClassif = r.classificadoPorIA
+            ? 'Proposto pela IA · confirmado'
+            : 'Escolhido pelo gerador';
           return `<div class="card">
             <div class="item-header">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="proto">${esc(r.protocolo)}</span>
-                <span class="pill pill-amber"><i class="fa-solid fa-hourglass-half"></i> Aguardando coordenador</span>
+                <span class="pill ${st.cls}"><i class="fa-solid ${st.ico}"></i> ${esc(st.label)}</span>
+                ${pesoPill}
+                ${regiaoPill}
+                ${eanPill}
                 <span class="pill pill-gray">
                   <i class="fa-solid fa-${r.classificadoPorIA ? 'wand-magic-sparkles' : 'hand-pointer'}"></i>
-                  ${r.classificadoPorIA ? 'Proposto pela IA · confirmado' : 'Escolhido pelo gerador'}
+                  ${origemClassif}
                 </span>
               </div>
               <span style="font-size:12.5px;color:var(--text-soft);">
@@ -1985,13 +2109,175 @@
             </div>
             <div class="meta-grid">
               <div class="meta-box"><span><i class="fa-solid fa-box"></i> Material</span><strong>${esc(r.tipo)}</strong></div>
-              <div class="meta-box"><span><i class="fa-solid fa-weight-hanging"></i> Volume</span><strong>${esc(r.volume)}</strong></div>
+              <div class="meta-box"><span><i class="fa-solid fa-weight-hanging"></i> Volume / Balança</span><strong>${r.pesoKg ? `${num(r.pesoKg)} kg (${esc(r.volume)})` : esc(r.volume)}</strong></div>
               <div class="meta-box"><span><i class="fa-regular fa-clock"></i> Horário</span><strong>${esc(r.janela)}</strong></div>
-              <div class="meta-box"><span><i class="fa-solid fa-location-dot"></i> Endereço</span><strong>${esc(r.endereco)}</strong></div>
+              <div class="meta-box"><span><i class="fa-solid fa-location-dot"></i> Endereço${r.cep ? ` · CEP ${esc(r.cep)}` : ''}</span><strong>${esc(r.endereco)}</strong></div>
             </div>
           </div>`;
         })
         .join('');
+    }
+
+    // ---------- ESG & AUDITORIA ----------
+    const TIPO_EVENTO_LABEL = {
+      retirada_criada: 'Retirada criada',
+      retirada_pesada: 'Pesagem no galpão',
+      lote_criado: 'Lote enfardado',
+      lote_certificado: 'Certificação de origem',
+      produto_criado: 'Produto circular',
+    };
+
+    async function carregarEsgEAuditoria() {
+      try {
+        const [esgRes, audRes, lotesRes] = await Promise.all([
+          fetch('/api/esg'),
+          fetch('/api/auditoria?limite=30'),
+          fetch('/api/lotes'),
+        ]);
+        const esg = await esgRes.json();
+        const aud = await audRes.json();
+        const lotesData = await lotesRes.json();
+
+        const banner = document.getElementById('esgIntegridadeBanner');
+        if (aud.integridade.valida) {
+          banner.innerHTML = `<div class="banner banner-green">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div>
+              <strong>Cadeia SHA-256 íntegra</strong> (${num(aud.integridade.totalEventos)} evento(s) verificados · último hash <code>${esc(aud.integridade.ultimoHash.slice(0, 16))}…</code>).
+              <div style="margin-top:4px;font-size:12.5px;opacity:.9;">${esc(esg.metodologia)}</div>
+            </div>
+          </div>`;
+        } else {
+          banner.innerHTML = `<div class="banner banner-amber">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div><strong>Divergência detectada na trilha SHA-256:</strong> ${esc(aud.integridade.motivo || 'Verifique os registros.')}</div>
+          </div>`;
+        }
+
+        document.getElementById('esgPilares').innerHTML = `
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-leaf"></i> E · Ambiental</div>
+            <div class="esg-metric-list">
+              <div class="meta-box"><span>Peso real reciclado</span><strong>${num(esg.ambiental.totalPesadoKg)} kg</strong></div>
+              <div class="meta-box"><span>CO₂ evitado</span><strong>${num(esg.ambiental.co2EvitadoKg)} kg CO₂e</strong></div>
+              <div class="meta-box"><span>Lotes industrializados</span><strong>${num(esg.ambiental.lotesIndustrializados)}</strong></div>
+              <div class="meta-box"><span>Produtos circulares</span><strong>${num(esg.ambiental.produtosGerados)}</strong></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-people-group"></i> S · Social</div>
+            <div class="esg-metric-list">
+              <div class="meta-box"><span>Geradores atendidos</span><strong>${num(esg.social.geradoresUnicos)}</strong></div>
+              <div class="meta-box"><span>Retiradas pesadas</span><strong>${num(esg.social.retiradasConcluidas)}</strong></div>
+              <div class="meta-box"><span>Aguardando coord.</span><strong>${num(esg.social.retiradasAguardandoCoordenador)}</strong></div>
+              <div class="meta-box"><span>RAs atendidas</span><strong>${num(esg.social.regioesAtendidas)}</strong></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-scale-balanced"></i> G · Governança</div>
+            <div class="esg-metric-list">
+              <div class="meta-box"><span>Lotes certificados</span><strong>${num(esg.governanca.lotesCertificados)} / ${num(esg.governanca.totalLotes)} (${esg.governanca.percentualLotesCertificados}%)</strong></div>
+              <div class="meta-box"><span>Volume certificado</span><strong>${num(esg.governanca.pesoCertificadoKg)} kg</strong></div>
+              <div class="meta-box"><span>Trilha SHA-256</span><strong>${esg.governanca.trilhaIntegra ? 'Íntegra' : 'Adulterada'}</strong></div>
+              <div class="meta-box"><span>Eventos auditados</span><strong>${num(esg.governanca.totalEventosTrilha)}</strong></div>
+            </div>
+          </div>`;
+
+        document.getElementById('esgRegioes').innerHTML = esg.porRegiao.length
+          ? `<table class="data-table">
+              <thead><tr><th>Região Administrativa</th><th>Retiradas</th><th>Peso (kg)</th><th>CO₂e (kg)</th><th>Geradores</th></tr></thead>
+              <tbody>${esg.porRegiao.map((r) => `<tr>
+                <td><strong>${esc(r.regiao)}</strong></td>
+                <td>${num(r.retiradasPesadas)}</td>
+                <td>${num(r.pesoKg)}</td>
+                <td>${num(r.co2EvitadoKg)}</td>
+                <td>${num(r.geradores)}</td>
+              </tr>`).join('')}</tbody>
+            </table>`
+          : '<p style="font-size:13px;color:var(--text-muted);">Nenhuma retirada concluída e pesada ainda.</p>';
+
+        document.getElementById('esgMateriais').innerHTML = esg.porMaterial.length
+          ? `<table class="data-table">
+              <thead><tr><th>Material</th><th>Peso (kg)</th><th>Fator</th><th>CO₂e evitado (kg)</th></tr></thead>
+              <tbody>${esg.porMaterial.map((m) => `<tr>
+                <td><strong>${esc(m.material)}</strong></td>
+                <td>${num(m.pesoKg)}</td>
+                <td>${m.fatorCo2}</td>
+                <td>${num(m.co2EvitadoKg)}</td>
+              </tr>`).join('')}</tbody>
+            </table>`
+          : '<p style="font-size:13px;color:var(--text-muted);">Nenhuma retirada concluída e pesada ainda.</p>';
+
+        const lotesLista = [...(lotesData.lotes || [])]
+          .reverse()
+          .sort((a, b) => (a.certificacao ? 1 : 0) - (b.certificacao ? 1 : 0));
+        document.getElementById('esgLotes').innerHTML = lotesLista.length
+          ? `<table class="data-table">
+              <thead><tr><th>Lote</th><th>Material</th><th>Peso</th><th>Status</th><th>Certificação</th><th>Ação</th></tr></thead>
+              <tbody>${lotesLista.map((l) => {
+                const certCell = l.certificacao
+                  ? `<span class="pill pill-green"><i class="fa-solid fa-award"></i> ${esc(l.certificacao.certificadora)}</span><div style="font-size:11px;color:var(--text-soft);margin-top:2px;">${esc(l.certificacao.codigoSelo)}</div>`
+                  : `<span class="pill pill-amber">Pendente</span>`;
+                const podeCertificar = !l.certificacao && l.status !== 'em_triagem';
+                const idJs = esc(l.id).replace(/'/g, "\\'");
+                const acaoCell = podeCertificar
+                  ? `<button class="btn btn-primary btn-sm" onclick="certificarLotePainel('${idJs}', this)"><i class="fa-solid fa-stamp"></i> Certificar</button>`
+                  : l.certificacao
+                    ? `<span style="font-size:12px;color:var(--teal-dark);font-weight:600;">Certificado</span>`
+                    : `<span style="font-size:12px;color:var(--text-soft);">Em triagem</span>`;
+                return `<tr>
+                  <td><span class="proto">${esc(l.id)}</span></td>
+                  <td>${esc(l.material)}</td>
+                  <td>${num(l.pesoKg)} kg</td>
+                  <td><code>${esc(l.status)}</code></td>
+                  <td>${certCell}</td>
+                  <td>${acaoCell}</td>
+                </tr>`;
+              }).join('')}</tbody>
+            </table>`
+          : '<p style="font-size:13px;color:var(--text-muted);">Nenhum lote registrado ainda.</p>';
+
+        const eventosRecentes = [...(aud.eventos || [])].reverse();
+        document.getElementById('esgTrilhaSub').textContent =
+          `Exibindo os ${eventosRecentes.length} eventos mais recentes de ${aud.totalEventos} na cadeia SHA-256.`;
+        document.getElementById('esgTrilha').innerHTML = eventosRecentes.length
+          ? `<table class="data-table">
+              <thead><tr><th>#</th><th>Evento</th><th>Referência</th><th>Resumo</th><th>Data</th><th>Hash SHA-256</th></tr></thead>
+              <tbody>${eventosRecentes.map((ev) => `<tr>
+                <td>${ev.indice}</td>
+                <td>${esc(TIPO_EVENTO_LABEL[ev.tipo] || ev.tipo)}</td>
+                <td><span class="proto">${esc(ev.referenciaId)}</span></td>
+                <td style="text-align:left;">${esc(ev.resumo)}</td>
+                <td>${dataHora(ev.timestamp)}</td>
+                <td><span class="hash-code" title="${esc(ev.hash)}">${esc(ev.hash.slice(0, 16))}…</span></td>
+              </tr>`).join('')}</tbody>
+            </table>`
+          : '<p style="font-size:13px;color:var(--text-muted);">Nenhum evento registrado na trilha auditável ainda.</p>';
+      } catch {
+        toast('Erro ao carregar dados ESG e Auditoria.');
+      }
+    }
+
+    async function certificarLotePainel(id, btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/lotes/${encodeURIComponent(id)}/certificar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          toast(d.erro || 'Não foi possível certificar o lote.');
+          btn.disabled = false;
+          return;
+        }
+        toast(`Lote ${id} certificado (${d.lote.certificacao.codigoSelo}).`);
+        carregarEsgEAuditoria();
+      } catch {
+        toast('Erro ao certificar lote.');
+        btn.disabled = false;
+      }
     }
 
     // ---------- REGRAS ----------
