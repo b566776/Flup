@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import express, { type Express, type Request, type Response } from 'express';
 import { config } from '../config.js';
 import type { Nucleo } from '../core.js';
@@ -113,7 +114,7 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
 
   app.get('/', (_req: Request, res: Response) => {
     const html = readFileSync(htmlPath, 'utf8');
-    res.type('html').send(html);
+    res.set('Cache-Control', 'no-store').type('html').send(html);
   });
 
   app.get('/api/estado', (_req: Request, res: Response) => {
@@ -232,7 +233,7 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
   });
 
   // As fotos das histórias moram ao lado do index.html.
-  app.use('/img', express.static(new URL('./img', import.meta.url).pathname, { maxAge: '1h' }));
+  app.use('/img', express.static(fileURLToPath(new URL('./img', import.meta.url)), { maxAge: '1h' }));
 
   app.get('/api/pessoas', (_req: Request, res: Response) => {
     res.json({ total: pessoas.length, pessoas });
