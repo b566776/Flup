@@ -33,6 +33,11 @@ export function buscarCodigoBarras(ean: string): CodigoBarrasCatalogo | undefine
   return catalogoCodigos.find((c) => c.ean === ean);
 }
 
+/** Lista o catálogo local de códigos de barras de exemplo. */
+export function listarCodigosBarras(): readonly CodigoBarrasCatalogo[] {
+  return catalogoCodigos;
+}
+
 /**
  * Atendimento do gerador (morador, zelador, comércio) pelo WhatsApp.
  * Não conhece o Baileys: recebe uma mensagem já lida e devolve as respostas em texto.

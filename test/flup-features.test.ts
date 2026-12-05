@@ -760,3 +760,122 @@ test('MCP e endpoints REST expõem relatorio_esg, consultar_auditoria e relatór
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
+
+test('App Cidadão (Scanner): identifica EAN/foto e registra descarte confirmado na trilha SHA-256', async () => {
+  const store = criarStoreComDados({});
+  const base = BaseDeRegras.carregar();
+  const nucleo = {
+    store,
+    base,
+    responder: async () => ({ tipo: 'humano' as const, motivo: 'sem_base' as const }),
+    deps: {
+      store,
+      nomeBot: 'Flup',
+      responder: async () => ({ tipo: 'humano' as const, motivo: 'sem_base' as const }),
+      classificar: async () => ({ tipo: 'Plástico' as const, descricao: 'garrafa PET transparente', confianca: 'alta' as const }),
+    },
+  };
+  const whatsapp: Envio = { conectado: false, numero: null, enviar: async () => undefined };
+
+  const app = express();
+  app.use(express.json());
+  registrarPainelWeb(app, nucleo, whatsapp);
+
+  const server = app.listen(0);
+  try {
+    const { port } = server.address() as AddressInfo;
+    const url = (p: string) => `http://127.0.0.1:${port}${p}`;
+
+    // Catálogo de códigos
+    const codRes = await fetch(url('/api/codigos'));
+    assert.equal(codRes.status, 200);
+    const codBody = (await codRes.json()) as { total: number; codigos: Array<{ ean: string }> };
+    assert.ok(codBody.total >= 5);
+
+    // Identificar EAN conhecido (não grava ainda)
+    const idOk = await fetch(url('/api/scanner/identificar'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ean: '7894900011517' }),
+    });
+    assert.equal(idOk.status, 200);
+    const idOkBody = (await idOk.json()) as { encontrado: boolean; tipo: string; resina: string };
+    assert.equal(idOkBody.encontrado, true);
+    assert.equal(idOkBody.tipo, 'Plástico');
+    assert.match(idOkBody.resina, /PET/);
+    assert.equal(store.listarRetiradas().length, 0);
+
+    // Identificar EAN desconhecido e inválido
+    const idDesc = await fetch(url('/api/scanner/identificar'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ean: '7899999999999' }),
+    });
+    assert.equal(idDesc.status, 200);
+    assert.equal(((await idDesc.json()) as { encontrado: boolean }).encontrado, false);
+
+    const idBad = await fetch(url('/api/scanner/identificar'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ean: '123' }),
+    });
+    assert.equal(idBad.status, 400);
+
+    // Identificar foto via classificador
+    const idFoto = await fetch(url('/api/scanner/identificar'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imagemDataUrl: 'data:image/jpeg;base64,Zm90bw==' }),
+    });
+    assert.equal(idFoto.status, 200);
+    const idFotoBody = (await idFoto.json()) as { encontrado: boolean; tipo: string; classificadoPorIA: boolean };
+    assert.equal(idFotoBody.encontrado, true);
+    assert.equal(idFotoBody.tipo, 'Plástico');
+    assert.equal(idFotoBody.classificadoPorIA, true);
+
+    // Rejeitar Não reciclável e endereço curto
+    const rNaoRec = await fetch(url('/api/scanner/descarte'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo: 'Não reciclável', endereco: 'QNM 34, Ceilândia - 72210-340' }),
+    });
+    assert.equal(rNaoRec.status, 400);
+
+    const rEndCurto = await fetch(url('/api/scanner/descarte'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo: 'Plástico', endereco: 'abc' }),
+    });
+    assert.equal(rEndCurto.status, 400);
+
+    // Registrar descarte confirmado -> nasce aguardando_coordenador + CEP/RA + trilha SHA-256 válida
+    const rDesc = await fetch(url('/api/scanner/descarte'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tipo: 'Plástico',
+        descricao: 'Garrafa PET 2L refrigerante (PET (1))',
+        codigoBarras: '7894900011517',
+        endereco: 'QNM 34 conjunto H casa 12, Ceilândia - 72210-340',
+        volume: 'Até 2 sacos',
+        janela: 'Manhã (8h às 12h)',
+      }),
+    });
+    assert.equal(rDesc.status, 201);
+    const descBody = (await rDesc.json()) as {
+      ok: boolean;
+      retirada: Retirada;
+      integridade: { valida: boolean; totalEventos: number };
+    };
+    assert.equal(descBody.ok, true);
+    assert.equal(descBody.retirada.status, 'aguardando_coordenador');
+    assert.equal(descBody.retirada.confirmadoPeloGerador, true);
+    assert.equal(descBody.retirada.codigoBarras, '7894900011517');
+    assert.equal(descBody.retirada.cep, '72210-340');
+    assert.equal(descBody.retirada.regiao, 'Ceilândia');
+    assert.equal(descBody.integridade.valida, true);
+    assert.equal(descBody.integridade.totalEventos, 1);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});

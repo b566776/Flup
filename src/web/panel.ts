@@ -4,9 +4,11 @@ import { createRequire } from 'node:module';
 import express, { type Express, type Request, type Response } from 'express';
 import { config } from '../config.js';
 import type { Nucleo } from '../core.js';
+import { TIPOS, type TipoMaterial } from '../ai/classify.js';
 import { verificarIntegridade } from '../auditoria.js';
 import { calcularEsg, gerarRelatorioEsgMarkdown } from '../esg.js';
-import { atender } from '../flows/gerador.js';
+import { atender, buscarCodigoBarras, extrairEan, listarCodigosBarras } from '../flows/gerador.js';
+import { extrairLocalizacao } from '../localizacao.js';
 import type { Envio } from '../mcp/server.js';
 import { formatarPesoContribuicao, parteDoGerador } from '../rastreio.js';
 
@@ -470,6 +472,124 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
         .map(([tipo, total]) => ({ tipo, total }))
         .sort((a, b) => b.total - a.total),
       atualizadoEm: new Date().toISOString(),
+    });
+  });
+
+  app.get('/api/codigos', (_req: Request, res: Response) => {
+    const codigos = listarCodigosBarras();
+    res.json({ total: codigos.length, codigos });
+  });
+
+  /** Identifica embalagem por código de barras (EAN) ou foto sem gravar nada: o cidadão sempre confirma antes. */
+  app.post('/api/scanner/identificar', async (req: Request, res: Response) => {
+    const eanBruto = typeof req.body?.ean === 'string' ? req.body.ean.trim() : '';
+    const imagemDataUrl = typeof req.body?.imagemDataUrl === 'string' ? req.body.imagemDataUrl : '';
+
+    if (eanBruto) {
+      const ean = extrairEan(eanBruto);
+      if (!ean) {
+        res.status(400).json({ erro: 'Código de barras inválido. Informe de 8 a 14 dígitos numéricos.' });
+        return;
+      }
+      const item = buscarCodigoBarras(ean);
+      if (item) {
+        res.json({
+          encontrado: true,
+          origem: 'ean',
+          ean,
+          tipo: item.tipo,
+          resina: item.resina,
+          descricao: `${item.descricao} (${item.resina})`,
+          classificadoPorIA: false,
+        });
+        return;
+      }
+      res.json({
+        encontrado: false,
+        origem: 'ean',
+        ean,
+        mensagem: `Código ${ean} não encontrado no catálogo local. Escolha o material abaixo para confirmar o descarte.`,
+        tipos: TIPOS,
+      });
+      return;
+    }
+
+    if (imagemDataUrl) {
+      const m = /^data:([^;]+);base64,(.+)$/.exec(imagemDataUrl);
+      if (!m) {
+        res.status(400).json({ erro: 'Formato de imagem inválido.' });
+        return;
+      }
+      const c = await nucleo.deps.classificar(Buffer.from(m[2], 'base64'), m[1]);
+      if (c) {
+        res.json({
+          encontrado: true,
+          origem: 'foto',
+          tipo: c.tipo,
+          descricao: c.descricao,
+          confianca: c.confianca,
+          classificadoPorIA: true,
+        });
+        return;
+      }
+      res.json({
+        encontrado: false,
+        origem: 'foto',
+        mensagem: 'Não foi possível classificar a foto automaticamente. Escolha o material abaixo para confirmar.',
+        tipos: TIPOS,
+      });
+      return;
+    }
+
+    res.status(400).json({ erro: 'Envie um código de barras (ean) ou uma foto (imagemDataUrl).' });
+  });
+
+  /** Registra descarte confirmado pelo cidadão no App Scanner. Nasce sempre como aguardando_coordenador. */
+  app.post('/api/scanner/descarte', (req: Request, res: Response) => {
+    const jid = typeof req.body?.jid === 'string' && req.body.jid.trim() ? req.body.jid.trim() : 'app-cidadao@web.local';
+    const tipo = typeof req.body?.tipo === 'string' ? req.body.tipo.trim() : '';
+    const descricao = typeof req.body?.descricao === 'string' && req.body.descricao.trim() ? req.body.descricao.trim() : tipo;
+    const volume = typeof req.body?.volume === 'string' && req.body.volume.trim() ? req.body.volume.trim() : 'Até 2 sacos';
+    const janela = typeof req.body?.janela === 'string' && req.body.janela.trim() ? req.body.janela.trim() : 'Manhã (8h às 12h)';
+    const endereco = typeof req.body?.endereco === 'string' ? req.body.endereco.trim() : '';
+    const classificadoPorIA = Boolean(req.body?.classificadoPorIA);
+    const eanBruto = typeof req.body?.codigoBarras === 'string' ? req.body.codigoBarras.trim() : '';
+    const codigoBarras = eanBruto ? extrairEan(eanBruto) ?? undefined : undefined;
+
+    if (!TIPOS.includes(tipo as TipoMaterial)) {
+      res.status(400).json({ erro: 'Tipo de material inválido.' });
+      return;
+    }
+    if (tipo === 'Não reciclável') {
+      res.status(400).json({ erro: 'Material não reciclável não pode gerar pedido de coleta seletiva.' });
+      return;
+    }
+    if (endereco.length < 5) {
+      res.status(400).json({ erro: 'Informe o endereço da retirada (com rua/quadra e, se puder, RA ou CEP).' });
+      return;
+    }
+
+    const loc = extrairLocalizacao(endereco);
+    const retirada = nucleo.store.criarRetirada({
+      jid,
+      endereco,
+      tipo: tipo as TipoMaterial,
+      descricao,
+      classificadoPorIA,
+      confirmadoPeloGerador: true,
+      volume,
+      janela,
+      ...(codigoBarras ? { codigoBarras } : {}),
+      ...(loc.cep ? { cep: loc.cep } : {}),
+      ...(loc.regiao ? { regiao: loc.regiao } : {}),
+    });
+
+    const trilha = nucleo.store.listarTrilha();
+    res.status(201).json({
+      ok: true,
+      retirada,
+      evento: trilha.at(-1) ?? null,
+      integridade: verificarIntegridade(trilha),
     });
   });
 

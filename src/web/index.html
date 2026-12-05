@@ -829,6 +829,132 @@
     }
     .btn-sm { padding: 6px 13px; font-size: 12.5px; }
 
+    /* ---------- APP CIDADÃO (SCANNER SLIDE 4) ---------- */
+    .scanner-layout { display: grid; grid-template-columns: 400px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 960px) { .scanner-layout { grid-template-columns: 1fr; } }
+    .phone-shell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 16px;
+      box-shadow: 0 14px 38px rgba(15, 46, 42, .09);
+      max-width: 400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .phone-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .phone-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--ink); font-size: 15px; }
+    .phone-brand i { color: var(--teal); }
+    .stepper-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .step-pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all .15s;
+    }
+    .step-pill.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .step-pill.done { background: var(--teal-soft); border-color: #bfe7dd; color: var(--teal-dark); }
+    .scanner-viewfinder {
+      position: relative;
+      height: 210px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 35%, #164e47 0%, #0b2623 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #e6f5f1;
+      margin-bottom: 12px;
+    }
+    .scanner-viewfinder video, .scanner-viewfinder img.scan-preview {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .scan-frame {
+      position: relative; z-index: 2;
+      width: 74%; height: 116px;
+      border: 2px solid rgba(255,255,255,.78);
+      border-radius: 14px;
+      box-shadow: 0 0 0 999px rgba(8, 28, 25, .36);
+      display: grid; place-items: center;
+      overflow: hidden;
+    }
+    .scan-laser {
+      position: absolute; left: 8px; right: 8px; height: 2px;
+      background: #3bf0d1;
+      box-shadow: 0 0 12px #3bf0d1;
+      animation: scanMove 2.2s ease-in-out infinite;
+    }
+    @keyframes scanMove {
+      0%, 100% { top: 14px; }
+      50% { top: calc(100% - 16px); }
+    }
+    .scan-hint {
+      position: relative; z-index: 2;
+      margin-top: 10px; font-size: 12px; color: #d5f2ec; font-weight: 600;
+      background: rgba(8, 28, 25, .65); padding: 3px 10px; border-radius: 999px;
+    }
+    .scan-catalog { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .scan-item-btn {
+      text-align: left;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .scan-item-btn:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .scan-item-btn strong { display: block; font-size: 12px; color: var(--ink); line-height: 1.25; }
+    .scan-item-btn span { font-size: 11px; color: var(--text-muted); }
+    .sc-field { margin-bottom: 10px; }
+    .sc-field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .sc-field input, .sc-field select {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font: inherit; font-size: 13px; background: var(--card); color: var(--text);
+    }
+    .sc-detected {
+      background: var(--teal-soft); border: 1px solid #bfe7dd; border-radius: 14px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .impact-celebration {
+      background: linear-gradient(155deg, #0b7b69 0%, #0fa38c 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .impact-celebration img {
+      width: 100%; height: 140px; object-fit: cover; border-radius: 12px; margin: 12px 0;
+      border: 2px solid rgba(255,255,255,.35);
+    }
+    .impact-big { font-size: 26px; font-weight: 800; letter-spacing: -.4px; margin: 4px 0; }
+    .visual-chain { display: flex; flex-direction: column; gap: 10px; }
+    .chain-node {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 12px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .chain-node.done { background: #f0f9f6; border-color: #bfe7dd; }
+    .chain-ico {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 16px;
+      background: var(--card); color: var(--teal-dark); border: 1px solid var(--border);
+    }
+    .chain-node.done .chain-ico { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .chain-arrow { text-align: center; color: var(--teal); font-size: 12px; margin: -4px 0; }
+
     @media (max-width: 860px) {
       .topbar-inner { flex-wrap: wrap; gap: 14px; }
       .search { order: 3; max-width: none; flex-basis: 100%; }
@@ -874,6 +1000,9 @@
       <div class="tabs-inner">
         <button class="nav-btn active" data-view="visao">
           <i class="fa-solid fa-gauge-high"></i> Visão geral
+        </button>
+        <button class="nav-btn" data-view="scanner">
+          <i class="fa-solid fa-barcode"></i> App Cidadão
         </button>
         <button class="nav-btn" data-view="simulador">
           <i class="fa-solid fa-comments"></i> Simulador
@@ -1014,6 +1143,157 @@
           <div>
             <h4>Consentimento LGPD no primeiro contato</h4>
             <p>O bot pede o <strong>SIM</strong> antes do menu, das dúvidas e das retiradas. <code>menu</code> volta ao início de qualquer etapa.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APP CIDADÃO (SCANNER) ============ -->
+    <section id="view-scanner" class="view">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">App Cidadão · Escanear, confirmar e acompanhar</h1>
+          <p class="page-desc">Jornada mobile do gerador (Slide 4): leia o código de barras ou foto do item, confirme o descarte e acompanhe até virar produto novo.</p>
+        </div>
+        <button class="btn btn-outline" onclick="reiniciarScanner()">
+          <i class="fa-solid fa-rotate-left"></i> Novo escaneamento
+        </button>
+      </div>
+
+      <div class="scanner-layout">
+        <div class="phone-shell">
+          <div class="phone-topbar">
+            <span class="phone-brand"><i class="fa-solid fa-recycle"></i> FLUP · Cidadão</span>
+            <span class="pill pill-green" id="scProtocoloBadge">Pronto</span>
+          </div>
+
+          <div class="stepper-pills">
+            <button type="button" class="step-pill active" id="scPill1" onclick="irPassoScanner(1)">1. Escanear</button>
+            <button type="button" class="step-pill" id="scPill2" onclick="irPassoScanner(2)">2. Confirmar</button>
+            <button type="button" class="step-pill" id="scPill3" onclick="irPassoScanner(3)">3. Aviso</button>
+            <button type="button" class="step-pill" id="scPill4" onclick="irPassoScanner(4)">4. Trilha</button>
+          </div>
+
+          <!-- TELA 1: ESCANEAR -->
+          <div id="scStep1">
+            <div class="scanner-viewfinder">
+              <video id="scVideo" playsinline muted style="display:none;"></video>
+              <img id="scFotoPreview" class="scan-preview" alt="Foto do item" style="display:none;" />
+              <div class="scan-frame"><div class="scan-laser"></div></div>
+              <div class="scan-hint" id="scCameraStatus">Aponte para o código de barras ou escolha um item</div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;" id="scBtnCamera" onclick="alternarCameraScanner()">
+                <i class="fa-solid fa-camera"></i> Abrir câmera
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="scBtnCapturar" onclick="capturarFrameScanner()" style="display:none;">
+                <i class="fa-solid fa-circle-dot"></i> Capturar
+              </button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
+                <i class="fa-solid fa-image"></i> Foto
+                <input type="file" id="scFileInput" accept="image/*" style="display:none;" onchange="enviarFotoScanner(event)" />
+              </label>
+            </div>
+
+            <form onsubmit="identificarEanFormulario(event)" style="display:flex;gap:6px;margin-bottom:10px;">
+              <input id="scEanInput" type="text" inputmode="numeric" placeholder="Digite ou leia EAN (ex.: 7894900011517)" style="flex:1;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;" />
+              <button type="submit" class="btn btn-primary btn-sm">Ler</button>
+            </form>
+
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.4px;">Ou simule o scan de uma embalagem</div>
+            <div class="scan-catalog" id="scCatalogo"></div>
+          </div>
+
+          <!-- TELA 2: CONFIRMAR DESCARTE -->
+          <div id="scStep2" style="display:none;">
+            <div class="sc-detected" id="scDetectadoBox"></div>
+
+            <form onsubmit="confirmarDescarteScanner(event)">
+              <div class="sc-field">
+                <label for="scTipo">Material (você pode corrigir se necessário)</label>
+                <select id="scTipo" required>
+                  <option value="Plástico">Plástico</option>
+                  <option value="Papel e papelão">Papel e papelão</option>
+                  <option value="Vidro">Vidro</option>
+                  <option value="Metal">Metal</option>
+                  <option value="Longa vida">Longa vida</option>
+                  <option value="Misturado">Misturado</option>
+                </select>
+              </div>
+              <div class="sc-field">
+                <label for="scVolume">Volume aproximado</label>
+                <select id="scVolume">
+                  <option value="Até 2 sacos">Até 2 sacos</option>
+                  <option value="3 a 5 sacos">3 a 5 sacos</option>
+                  <option value="Mais de 5 sacos ou volume grande">Mais de 5 sacos ou volume grande</option>
+                </select>
+              </div>
+              <div class="sc-field">
+                <label for="scEndereco">Endereço com RA ou CEP (DF)</label>
+                <input id="scEndereco" type="text" required value="QNM 34 conjunto H casa 12, Ceilândia - 72210-340" placeholder="Rua/quadra, RA e CEP" />
+              </div>
+              <div class="sc-field">
+                <label for="scJanela">Melhor horário para coleta</label>
+                <select id="scJanela">
+                  <option value="Manhã (8h às 12h)">Manhã (8h às 12h)</option>
+                  <option value="Tarde (13h às 17h)">Tarde (13h às 17h)</option>
+                  <option value="Qualquer horário">Qualquer horário</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:12px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="irPassoScanner(1)">Voltar</button>
+                <button type="submit" class="btn btn-primary btn-sm" id="scBtnConfirmar" style="flex:1;justify-content:center;">
+                  <i class="fa-solid fa-check"></i> Confirmar descarte
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TELA 3: AVISO / CONTRIBUIÇÃO -->
+          <div id="scStep3" style="display:none;">
+            <div id="scAvisoBox"></div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="reiniciarScanner()">Novo item</button>
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;" onclick="irPassoScanner(4)">
+                Ver trilha completa <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- TELA 4: TRILHA VISUAL -->
+          <div id="scStep4" style="display:none;">
+            <div id="scTrilhaBox"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="irPassoScanner(3)">Voltar ao aviso</button>
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;" onclick="reiniciarScanner()">
+                <i class="fa-solid fa-barcode"></i> Escanear outro item
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-mobile-screen-button"></i> Como o App Cidadão se conecta ao núcleo FLUP</div>
+            <p class="card-sub">Os mesmos guardrails do WhatsApp valem aqui: nada é gravado antes da confirmação do cidadão, o pedido nasce <code>aguardando_coordenador</code> com evento SHA-256 na trilha e o comprovante em <code>g</code>/<code>kg</code> só aparece após a pesagem real na balança do galpão.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="abrirProtocoloNoScanner('RT-00001', 3)">
+                <i class="fa-solid fa-sparkles"></i> Ver exemplo de ciclo fechado (RT-00001)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="mudarAba('retiradas')">
+                <i class="fa-solid fa-truck"></i> Abrir Retiradas
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="mudarAba('esg')">
+                <i class="fa-solid fa-leaf"></i> Ver ESG &amp; Auditoria
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Protocolos prontos para acompanhar nas telas 3 e 4</div>
+            <p class="card-sub">Clique em qualquer protocolo para ver a notificação de contribuição e a trilha visual (Item → Balança → Fardo → Produto).</p>
+            <div id="scExemplosProtocolos" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
           </div>
         </div>
       </div>
@@ -1406,15 +1686,17 @@
       return 'fa-recycle';
     }
 
-    const ABAS = ['visao', 'simulador', 'fila', 'retiradas', 'regras', 'mercado', 'esg', 'config'];
+    const ABAS = ['visao', 'scanner', 'simulador', 'fila', 'retiradas', 'regras', 'mercado', 'esg', 'config'];
 
     function mudarAba(nome) {
       if (!ABAS.includes(nome)) nome = 'visao';
+      if (state.aba === 'scanner' && nome !== 'scanner') pararCameraScanner();
       state.aba = nome;
       if (location.hash.slice(1) !== nome) history.replaceState(null, '', `#${nome}`);
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === nome));
       document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${nome}`));
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (nome === 'scanner') carregarAppCidadao();
       if (nome === 'fila') carregarFila();
       if (nome === 'retiradas') carregarRetiradas();
       if (nome === 'regras') carregarRegras(document.getElementById('buscaRegrasInput').value);
@@ -2359,6 +2641,355 @@
           </div>`;
         })
         .join('');
+    }
+
+    // ---------- APP CIDADÃO (SCANNER SLIDE 4) ----------
+    const scannerState = {
+      passo: 1,
+      stream: null,
+      detectTimer: null,
+      item: null,
+      rastreioAtual: null,
+      codigosCarregados: false,
+    };
+
+    function irPassoScanner(passo) {
+      if (passo > 1) pararCameraScanner();
+      scannerState.passo = passo;
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`scStep${i}`);
+        const pill = document.getElementById(`scPill${i}`);
+        if (el) el.style.display = i === passo ? 'block' : 'none';
+        if (pill) {
+          pill.classList.toggle('active', i === passo);
+          pill.classList.toggle('done', i < passo);
+        }
+      }
+      if (passo === 3 && !scannerState.rastreioAtual) abrirProtocoloNoScanner('RT-00001', 3);
+      if (passo === 4 && !scannerState.rastreioAtual) abrirProtocoloNoScanner('RT-00001', 4);
+    }
+
+    function reiniciarScanner() {
+      pararCameraScanner();
+      scannerState.item = null;
+      document.getElementById('scEanInput').value = '';
+      const img = document.getElementById('scFotoPreview');
+      img.style.display = 'none';
+      img.src = '';
+      document.getElementById('scCameraStatus').textContent = 'Aponte para o código de barras ou escolha um item';
+      document.getElementById('scProtocoloBadge').textContent = 'Pronto';
+      irPassoScanner(1);
+    }
+
+    async function carregarAppCidadao() {
+      if (!scannerState.codigosCarregados) {
+        try {
+          const res = await fetch('/api/codigos');
+          const d = await res.json();
+          const box = document.getElementById('scCatalogo');
+          box.innerHTML = (d.codigos || [])
+            .map((c) => `<button type="button" class="scan-item-btn" onclick="identificarEanScanner('${esc(c.ean).replace(/'/g, "\\'")}')">
+              <strong>${esc(c.descricao)}</strong>
+              <span>${esc(c.resina)} · ${esc(c.ean)}</span>
+            </button>`)
+            .join('');
+          scannerState.codigosCarregados = true;
+        } catch {
+          toast('Erro ao carregar catálogo de códigos.');
+        }
+      }
+      carregarExemplosScanner();
+    }
+
+    async function carregarExemplosScanner() {
+      try {
+        const res = await fetch('/api/retiradas');
+        const lista = await res.json();
+        const concluidas = lista.filter((r) => r.status === 'concluida' && r.lote).slice(-6).reverse();
+        const recentes = lista.filter((r) => r.status === 'aguardando_coordenador').slice(0, 3);
+        const combinadas = [...recentes, ...concluidas];
+        const el = document.getElementById('scExemplosProtocolos');
+        el.innerHTML = combinadas.length
+          ? combinadas
+              .map((r) => `<button type="button" class="chip" onclick="abrirProtocoloNoScanner('${esc(r.protocolo).replace(/'/g, "\\'")}', 3)">
+                <strong>${esc(r.protocolo)}</strong> · ${esc(r.tipo)}${r.pesoKg ? ` (${num(r.pesoKg)} kg)` : ' (aguardando)'}
+              </button>`)
+              .join('')
+          : '<span style="font-size:12.5px;color:var(--text-muted);">Nenhum protocolo registrado ainda.</span>';
+      } catch {}
+    }
+
+    function pararCameraScanner() {
+      if (scannerState.detectTimer) {
+        clearInterval(scannerState.detectTimer);
+        scannerState.detectTimer = null;
+      }
+      if (scannerState.stream) {
+        scannerState.stream.getTracks().forEach((t) => t.stop());
+        scannerState.stream = null;
+      }
+      const video = document.getElementById('scVideo');
+      if (video) {
+        video.srcObject = null;
+        video.style.display = 'none';
+      }
+      const btnCam = document.getElementById('scBtnCamera');
+      const btnCap = document.getElementById('scBtnCapturar');
+      if (btnCam) btnCam.innerHTML = '<i class="fa-solid fa-camera"></i> Abrir câmera';
+      if (btnCap) btnCap.style.display = 'none';
+    }
+
+    async function alternarCameraScanner() {
+      if (scannerState.stream) {
+        pararCameraScanner();
+        document.getElementById('scCameraStatus').textContent = 'Câmera encerrada';
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('Navegador sem acesso à câmera — use Foto ou os códigos abaixo.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        scannerState.stream = stream;
+        const video = document.getElementById('scVideo');
+        video.srcObject = stream;
+        video.style.display = 'block';
+        document.getElementById('scFotoPreview').style.display = 'none';
+        await video.play();
+        document.getElementById('scBtnCamera').innerHTML = '<i class="fa-solid fa-stop"></i> Fechar câmera';
+        document.getElementById('scBtnCapturar').style.display = 'inline-flex';
+
+        if ('BarcodeDetector' in window) {
+          document.getElementById('scCameraStatus').textContent = 'Lendo código de barras ao vivo…';
+          const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128'] });
+          scannerState.detectTimer = setInterval(async () => {
+            if (!scannerState.stream || video.readyState < 2) return;
+            try {
+              const encontrados = await detector.detect(video);
+              if (encontrados.length && encontrados[0].rawValue) {
+                const codigo = encontrados[0].rawValue;
+                pararCameraScanner();
+                identificarEanScanner(codigo);
+              }
+            } catch {}
+          }, 500);
+        } else {
+          document.getElementById('scCameraStatus').textContent = 'Câmera ativa — clique em Capturar ou digite o EAN';
+        }
+      } catch {
+        toast('Permissão de câmera negada ou indisponível. Use Foto ou os itens de exemplo.');
+      }
+    }
+
+    function capturarFrameScanner() {
+      const video = document.getElementById('scVideo');
+      if (!video || !scannerState.stream) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      pararCameraScanner();
+      processarFotoScanner(dataUrl);
+    }
+
+    function enviarFotoScanner(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') processarFotoScanner(reader.result);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function processarFotoScanner(dataUrl) {
+      const img = document.getElementById('scFotoPreview');
+      img.src = dataUrl;
+      img.style.display = 'block';
+      document.getElementById('scCameraStatus').textContent = 'Identificando item pela foto…';
+      try {
+        const res = await fetch('/api/scanner/identificar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imagemDataUrl: dataUrl }),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          toast(d.erro || 'Erro ao analisar foto.');
+          return;
+        }
+        preencherConfirmacaoScanner({ ...d, fotoDataUrl: dataUrl });
+      } catch {
+        toast('Erro de conexão ao identificar foto.');
+      }
+    }
+
+    function identificarEanFormulario(event) {
+      event.preventDefault();
+      const ean = document.getElementById('scEanInput').value.trim();
+      if (!ean) return;
+      identificarEanScanner(ean);
+    }
+
+    async function identificarEanScanner(ean) {
+      document.getElementById('scEanInput').value = ean;
+      try {
+        const res = await fetch('/api/scanner/identificar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ean }),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          toast(d.erro || 'Código de barras inválido.');
+          return;
+        }
+        preencherConfirmacaoScanner(d);
+      } catch {
+        toast('Erro ao consultar código de barras.');
+      }
+    }
+
+    function preencherConfirmacaoScanner(item) {
+      scannerState.item = item;
+      const box = document.getElementById('scDetectadoBox');
+      const selectTipo = document.getElementById('scTipo');
+      if (item.tipo && item.tipo !== 'Não reciclável') {
+        selectTipo.value = item.tipo;
+      }
+      if (item.encontrado) {
+        box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <span class="pill pill-green"><i class="fa-solid fa-check"></i> ${item.origem === 'ean' ? 'EAN identificado' : 'Foto analisada'}</span>
+            ${item.ean ? `<code>${esc(item.ean)}</code>` : ''}
+          </div>
+          <div style="font-weight:800;color:var(--ink);font-size:15px;">${esc(item.descricao || item.tipo)}</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;">
+            Material sugerido: <strong>${esc(item.tipo)}</strong>${item.resina ? ` · Resina ${esc(item.resina)}` : ''}. Confirme ou ajuste abaixo.
+          </div>`;
+      } else {
+        box.innerHTML = `<div style="margin-bottom:6px;"><span class="pill pill-amber"><i class="fa-solid fa-circle-info"></i> Confirmação manual</span>${item.ean ? ` <code>${esc(item.ean)}</code>` : ''}</div>
+          <div style="font-size:13px;color:var(--ink);">${esc(item.mensagem || 'Selecione o material para confirmar o descarte.')}</div>`;
+      }
+      irPassoScanner(2);
+    }
+
+    async function confirmarDescarteScanner(event) {
+      event.preventDefault();
+      const btn = document.getElementById('scBtnConfirmar');
+      btn.disabled = true;
+      try {
+        const tipo = document.getElementById('scTipo').value;
+        const volume = document.getElementById('scVolume').value;
+        const endereco = document.getElementById('scEndereco').value.trim();
+        const janela = document.getElementById('scJanela').value;
+        const item = scannerState.item || {};
+        const res = await fetch('/api/scanner/descarte', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tipo,
+            descricao: item.descricao || tipo,
+            classificadoPorIA: Boolean(item.classificadoPorIA),
+            codigoBarras: item.ean || undefined,
+            volume,
+            endereco,
+            janela,
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          toast(d.erro || 'Não foi possível registrar o descarte.');
+          return;
+        }
+        toast(`Descarte registrado: ${d.retirada.protocolo}`);
+        carregarEstado();
+        carregarExemplosScanner();
+        await abrirProtocoloNoScanner(d.retirada.protocolo, 3);
+      } catch {
+        toast('Erro ao registrar descarte.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function abrirProtocoloNoScanner(protocolo, irParaPasso = 3) {
+      try {
+        const res = await fetch(`/api/rastrear?protocolo=${encodeURIComponent(protocolo)}`);
+        const d = await res.json();
+        if (!res.ok) {
+          toast(d.erro || 'Protocolo não encontrado.');
+          return;
+        }
+        scannerState.rastreioAtual = d;
+        document.getElementById('scProtocoloBadge').textContent = d.protocolo;
+        renderizarAvisoETrilhaScanner(d);
+        irPassoScanner(irParaPasso);
+      } catch {
+        toast('Erro ao carregar rastreio do protocolo.');
+      }
+    }
+
+    function renderizarAvisoETrilhaScanner(d) {
+      const avisoBox = document.getElementById('scAvisoBox');
+      const trilhaBox = document.getElementById('scTrilhaBox');
+      const prod = d.produtos && d.produtos.length ? d.produtos[0] : null;
+      const r = d.retirada;
+
+      if (prod && prod.suaParteKg > 0) {
+        const pesoFmt = prod.suaParteFormatada || `${prod.suaParteKg} kg`;
+        avisoBox.innerHTML = `<div class="impact-celebration">
+            <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;opacity:.9;">Notificação FLUP · Ciclo fechado</div>
+            <div class="impact-big">Você contribuiu com ${esc(pesoFmt)}</div>
+            <div style="font-size:13.5px;opacity:.95;">para a produção de <strong>${esc(prod.nome)}</strong> (${esc(prod.fabricante)})</div>
+            ${prod.foto ? `<img src="/${esc(prod.foto.replace(/^\/+/, ''))}" alt="${esc(prod.nome)}" />` : ''}
+            <div style="font-size:12px;opacity:.92;">${esc(prod.suaParteTexto)} · Protocolo <strong>${esc(d.protocolo)}</strong></div>
+          </div>
+          ${d.certificacao ? `<div class="cert-box" style="margin-top:0;">
+            <div><span class="pill pill-green"><i class="fa-solid fa-award"></i> Origem certificada · ${esc(d.certificacao.certificadora)}</span></div>
+            <div style="font-size:12px;">Selo <strong>${esc(d.certificacao.codigoSelo)}</strong></div>
+          </div>` : ''}`;
+      } else {
+        avisoBox.innerHTML = `<div class="impact-celebration" style="background:linear-gradient(155deg,#124f49 0%,#0fa38c 100%);">
+            <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;opacity:.9;">Descarte confirmado</div>
+            <div class="impact-big">${esc(d.protocolo)}</div>
+            <div style="font-size:13px;opacity:.95;">${esc(r.tipo)} · ${esc(r.volume)}${r.regiao ? ` · ${esc(r.regiao)}` : ''}</div>
+            <div style="font-size:12px;opacity:.9;margin-top:8px;">A cooperativa decide quem vai buscar. Assim que for pesado na balança e virar produto, você recebe o aviso com seus gramas/quilos reais.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;" onclick="abrirProtocoloNoScanner('RT-00001', 3)">
+            <i class="fa-solid fa-sparkles"></i> Ver exemplo de notificação com ciclo fechado (RT-00001)
+          </button>`;
+      }
+
+      const icones = ['fa-bottle-water', 'fa-scale-balanced', 'fa-cubes-stacked', 'fa-industry', 'fa-chair'];
+      const etapasHtml = (d.etapas || [])
+        .map((et, i) => `
+          <div class="chain-node ${et.feito ? 'done' : ''}">
+            <div class="chain-ico"><i class="fa-solid ${icones[i] || 'fa-circle-check'}"></i></div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:13px;color:var(--ink);">${esc(et.titulo)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${esc(et.detalhe)}</div>
+              ${et.em ? `<div style="font-size:11px;color:var(--text-soft);">${dataHora(et.em)}</div>` : ''}
+            </div>
+          </div>${i < d.etapas.length - 1 ? '<div class="chain-arrow"><i class="fa-solid fa-arrow-down"></i></div>' : ''}`)
+        .join('');
+
+      const ultimoEv = d.trilhaAuditoria && d.trilhaAuditoria.length ? d.trilhaAuditoria[d.trilhaAuditoria.length - 1] : null;
+      const rodape = prod && prod.suaParteKg > 0
+        ? `<div class="cert-box" style="margin-top:10px;">
+            <div><strong>${esc(prod.nome)}</strong> · ${esc(prod.suaParteFormatada || `${prod.suaParteKg} kg`)} de ${esc(r.tipo.toLowerCase())} reciclado seu</div>
+            ${ultimoEv ? `<div style="font-size:11.5px;">Hash SHA-256: <span class="hash-code">${esc(ultimoEv.hash.slice(0, 18))}…</span></div>` : ''}
+          </div>`
+        : ultimoEv
+          ? `<div class="cert-box" style="margin-top:10px;">
+              <div><span class="pill ${d.integridadeTrilha?.valida ? 'pill-green' : 'pill-red'}"><i class="fa-solid fa-fingerprint"></i> Cadeia SHA-256 ${d.integridadeTrilha?.valida ? 'íntegra' : 'com divergência'}</span></div>
+              <div style="font-size:11.5px;">Hash: <span class="hash-code">${esc(ultimoEv.hash.slice(0, 18))}…</span></div>
+            </div>`
+          : '';
+
+      trilhaBox.innerHTML = `<div class="visual-chain">${etapasHtml}</div>${rodape}`;
     }
 
     // ---------- BOOT ----------
