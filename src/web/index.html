@@ -1,949 +1,1027 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Núcleo de Reciclagem · Painel Operacional</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer" />
   <style>
     :root {
-      --bg: #f4f7f5;
-      --surface: #ffffff;
-      --surface-alt: #f8faf9;
-      --border: #e2e8e4;
-      --border-strong: #cdd7d1;
-      --text: #0f1f17;
-      --text-muted: #52665b;
-      --text-soft: #758a7e;
-      --brand: #0f766e;
-      --brand-dark: #115e59;
-      --brand-light: #e6f6f3;
-      --emerald: #059669;
-      --emerald-bg: #ecfdf5;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-      --red: #b91c1c;
-      --red-bg: #fef2f2;
-      --blue: #1d4ed8;
-      --blue-bg: #eff6ff;
-      --radius: 14px;
-      --radius-sm: 9px;
-      --shadow: 0 1px 2px rgba(15, 31, 23, 0.05), 0 6px 20px rgba(15, 31, 23, 0.04);
+      --teal: #0fa38c;
+      --teal-dark: #0b7b69;
+      --teal-deep: #0b3f3a;
+      --teal-soft: #e6f5f1;
+      --amber: #c77f16;
+      --amber-soft: #fdf3e2;
+      --red: #c0453c;
+      --blue: #2f6fb0;
+      --blue-soft: #e8f1fa;
+      --ink: #0f2e2a;
+      --text: #22413c;
+      --text-muted: #5d7c75;
+      --text-soft: #8aa39d;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --border: #e3ebe8;
+      --border-soft: #eef3f1;
+      --shadow: 0 1px 2px rgba(15, 46, 42, .04), 0 8px 24px rgba(15, 46, 42, .05);
+      --shadow-sm: 0 1px 2px rgba(15, 46, 42, .05);
+      --radius: 16px;
+      --radius-lg: 22px;
+      --maxw: 1240px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-      display: flex;
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Sidebar */
-    .sidebar {
-      width: 264px;
-      background: #0d2119;
-      color: #e2f1ea;
-      display: flex;
-      flex-direction: column;
-      padding: 22px 16px;
-      flex-shrink: 0;
+    a { color: inherit; text-decoration: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .88em;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    /* ---------- TOPO ---------- */
+    .topbar {
       position: sticky;
       top: 0;
-      height: 100vh;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
     }
-
-    .brand {
+    .topbar-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 14px 24px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 4px 10px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-      margin-bottom: 18px;
+      gap: 24px;
     }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #10b981, #0f766e);
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    .brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+    .brand-mark {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(140deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff;
+      display: grid; place-items: center;
+      font-size: 19px;
+      box-shadow: 0 4px 12px rgba(15, 163, 140, .28);
     }
+    .brand-title { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -.3px; }
+    .brand-sub { font-size: 11.5px; color: var(--text-soft); font-weight: 500; margin-top: -2px; }
 
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: #8bb09f;
-    }
-
-    .nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    .search {
       flex: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
     }
-
-    .nav-btn {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: #b7d1c4;
+    .search > i.fa-magnifying-glass {
+      position: absolute; left: 18px;
+      color: var(--text-soft); font-size: 14px; pointer-events: none;
+    }
+    .search input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 12px 44px 12px 44px;
       font: inherit;
       font-size: 14px;
-      font-weight: 500;
-      padding: 11px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
-      transition: background 0.15s, color 0.15s;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
     }
-
-    .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.07);
-      color: #ffffff;
+    .search input::placeholder { color: var(--text-soft); }
+    .search input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(15, 163, 140, .12);
     }
-
-    .nav-btn.active {
-      background: rgba(16, 185, 129, 0.18);
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .nav-btn .ico {
-      width: 20px;
-      text-align: center;
-      font-size: 16px;
-    }
-
-    .nav-badge {
-      margin-left: auto;
-      background: rgba(255, 255, 255, 0.12);
-      color: #e2f1ea;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      min-width: 22px;
-      text-align: center;
-    }
-
-    .nav-badge.alert {
-      background: #f59e0b;
-      color: #1f1400;
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding: 14px 12px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 12px;
-      color: #9ec0b0;
-    }
-
-    .status-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      color: #ffffff;
-      margin-bottom: 4px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
+    .search-clear {
+      position: absolute; right: 8px;
+      width: 30px; height: 30px;
+      border: 0; background: transparent;
+      color: var(--text-soft);
       border-radius: 50%;
-      background: #f59e0b;
-      display: inline-block;
+      cursor: pointer;
+      display: none;
+      align-items: center; justify-content: center;
+    }
+    .search-clear:hover { background: var(--border-soft); color: var(--text); }
+    .search.filled .search-clear { display: flex; }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .wa-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12.5px; font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(199, 127, 22, .16);
       flex-shrink: 0;
     }
+    .dot.online { background: var(--teal); box-shadow: 0 0 0 3px rgba(15, 163, 140, .18); }
 
-    .dot.online {
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+    .icon-btn {
+      position: relative;
+      width: 40px; height: 40px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 50%;
+      color: var(--text-muted);
+      font-size: 15px;
+      cursor: pointer;
+      display: grid; place-items: center;
+      transition: background .15s, color .15s;
+    }
+    .icon-btn:hover { background: var(--border-soft); color: var(--ink); }
+    .bell-badge {
+      position: absolute; top: -3px; right: -3px;
+      min-width: 18px; height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--red); color: #fff;
+      font-size: 10.5px; font-weight: 700;
+      display: none; align-items: center; justify-content: center;
+      border: 2px solid var(--card);
+    }
+    .bell-badge.show { display: flex; }
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(140deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff;
+      font-size: 13px; font-weight: 800; letter-spacing: .4px;
+      display: grid; place-items: center;
+      box-shadow: 0 2px 8px rgba(15, 163, 140, .25);
     }
 
-    /* Main content */
-    .main {
-      flex: 1;
-      min-width: 0;
-      padding: 28px 34px 40px;
-      max-width: 1280px;
+    /* ---------- ABAS ---------- */
+    .tabs { border-top: 1px solid var(--border-soft); background: var(--card); }
+    .tabs-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .tabs-inner::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 16px;
+      border: 0; background: transparent;
+      font: inherit; font-size: 14px; font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2.5px solid transparent;
+      transition: color .15s;
+    }
+    .nav-btn i { font-size: 14px; }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active { color: var(--teal-dark); border-bottom-color: var(--teal); }
+    .nav-badge {
+      min-width: 20px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--border-soft);
+      color: var(--text-muted);
+      font-size: 11.5px; font-weight: 700;
+    }
+    .nav-btn.active .nav-badge { background: var(--teal-soft); color: var(--teal-dark); }
+    .nav-badge.alert { background: #fdeceb; color: var(--red); }
+
+    /* ---------- LAYOUT ---------- */
+    .main { max-width: var(--maxw); margin: 0 auto; padding: 28px 24px 64px; }
+    .view { display: none; animation: fade .22s ease; }
+    .view.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
     .page-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap;
+      margin-bottom: 20px;
     }
+    .page-title { font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -.6px; }
+    .page-desc { font-size: 14px; color: var(--text-muted); margin-top: 4px; max-width: 70ch; }
 
-    .page-title {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text);
+    .section-head {
+      display: flex; align-items: center; gap: 12px;
+      margin: 30px 0 14px;
     }
-
-    .page-desc {
+    .section-head h2 { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -.4px; }
+    .section-head .pill-link {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 5px 15px;
+      font-size: 13px; font-weight: 600;
       color: var(--text-muted);
-      font-size: 14px;
-      margin-top: 3px;
+      cursor: pointer;
     }
+    .section-head .pill-link:hover { border-color: var(--teal); color: var(--teal-dark); }
 
-    .view { display: none; }
-    .view.active { display: block; }
-
-    /* Cards & Grids */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
+    /* ---------- BOTÕES ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background .15s, border-color .15s, color .15s, transform .08s;
+      white-space: nowrap;
     }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 2px 10px rgba(15, 163, 140, .25); }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-outline { background: var(--card); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal-dark); }
+    .btn-dark { background: var(--teal-deep); color: #fff; }
+    .btn-dark:hover { background: #0a524b; }
 
+    /* ---------- CARDS ---------- */
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 15.5px; font-weight: 700; color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .card-title i { color: var(--teal); font-size: 15px; }
+    .card-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* ---------- FAIXA DE MÉTRICAS ---------- */
+    .stat-strip {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
       box-shadow: var(--shadow);
     }
-
-    .kpi-label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-soft);
-      margin-bottom: 8px;
+    .stat-items { display: flex; flex: 1; flex-wrap: wrap; gap: 10px; }
+    .stat {
+      flex: 1; min-width: 150px;
+      padding-right: 18px;
+      border-right: 1px solid var(--border-soft);
     }
+    .stat:last-child { border-right: 0; }
+    .stat-value { font-size: 27px; font-weight: 800; color: var(--ink); letter-spacing: -.8px; line-height: 1.15; }
+    .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .stat-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-    .kpi-value {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--text);
-      line-height: 1.1;
+    /* ---------- ATALHOS CIRCULARES ---------- */
+    .circle-row {
+      display: flex; gap: 18px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      scrollbar-width: thin;
     }
-
-    .kpi-sub {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 380px minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    /* Pills & Alerts */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-    }
-
-    .pill-green { background: var(--emerald-bg); color: #065f46; border-color: #a7f3d0; }
-    .pill-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
-    .pill-blue { background: var(--blue-bg); color: var(--blue); border-color: #bfdbfe; }
-    .pill-gray { background: #f1f5f3; color: var(--text-muted); border-color: var(--border); }
-
-    .banner {
-      padding: 13px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 13.5px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .banner-amber {
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: #78350f;
-    }
-
-    .banner-green {
-      background: var(--emerald-bg);
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-    }
-
-    /* QR Box */
-    .qr-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 16px;
-      background: var(--surface-alt);
-      border: 1px dashed var(--border-strong);
-      border-radius: 12px;
-    }
-
-    .qr-frame {
-      width: 248px;
-      height: 248px;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 10px;
-      box-shadow: 0 4px 18px rgba(15, 31, 23, 0.08);
-      display: grid;
-      place-items: center;
-      margin-bottom: 14px;
-    }
-
-    .qr-frame svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .qr-steps {
-      text-align: left;
-      width: 100%;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 8px;
-      padding-left: 18px;
-    }
-
-    .qr-steps li { margin-bottom: 4px; }
-
-    /* Safeguard list */
-    .safeguard {
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      background: var(--surface-alt);
-      margin-bottom: 12px;
-    }
-
-    .safeguard:last-child { margin-bottom: 0; }
-
-    .safeguard h4 {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-
-    .safeguard p {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    /* Buttons & Inputs */
-    .btn {
-      appearance: none;
-      border: 1px solid transparent;
-      border-radius: 9px;
-      padding: 9px 15px;
-      font: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
+    .circle-item {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      flex-shrink: 0;
+      width: 108px;
+      border: 0; background: transparent;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      font: inherit;
+    }
+    .circle-ring {
+      width: 84px; height: 84px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(140deg, var(--teal) 0%, var(--teal-deep) 100%);
+      display: grid; place-items: center;
+      transition: transform .15s;
+    }
+    .circle-item:hover .circle-ring { transform: scale(1.05); }
+    .circle-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid var(--card);
+      display: grid; place-items: center;
+      color: var(--teal-dark);
+      font-size: 26px;
+    }
+    .circle-label {
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      text-align: center; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
 
-    .btn:active { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    /* ---------- GRIDS ---------- */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .rule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    @media (max-width: 980px) { .two-col { grid-template-columns: 1fr; } }
 
-    .btn-primary {
-      background: var(--brand);
-      color: #ffffff;
+    /* ---------- BANNERS ---------- */
+    .banner {
+      display: flex; align-items: flex-start; gap: 12px;
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
     }
-    .btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
+    .banner i { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+    .banner-green { background: var(--teal-soft); border-color: #cfe9e2; color: #0a5349; }
+    .banner-green i { color: var(--teal); }
+    .banner-amber { background: var(--amber-soft); border-color: #f3e0bd; color: #7a5410; }
+    .banner-amber i { color: var(--amber); }
 
-    .btn-outline {
-      background: #ffffff;
-      border-color: var(--border-strong);
-      color: var(--text);
+    /* ---------- PÍLULAS / TAGS ---------- */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      letter-spacing: .1px;
     }
-    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
+    .pill-green { background: var(--teal-soft); color: var(--teal-dark); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-gray { background: var(--border-soft); color: var(--text-muted); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+    .proto {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; font-weight: 700;
+      color: var(--ink);
+      background: var(--border-soft);
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      background: var(--border-soft);
+      color: var(--text-muted);
+      border-radius: 999px;
+      font-size: 11.5px;
+      margin: 0 5px 5px 0;
+    }
 
+    /* ---------- FORMULÁRIOS ---------- */
     .input, .textarea {
       width: 100%;
-      font: inherit;
-      font-size: 14px;
-      padding: 10px 13px;
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 15px;
+      font: inherit; font-size: 14px;
       color: var(--text);
+      background: var(--card);
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color .15s, box-shadow .15s;
     }
-
+    .textarea { border-radius: 14px; resize: vertical; }
     .input:focus, .textarea:focus {
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(15, 163, 140, .1);
     }
-
-    /* Simulator Chat */
-    .sim-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 20px;
-      align-items: start;
+    .filter-group { display: inline-flex; gap: 4px; background: var(--border-soft); padding: 4px; border-radius: 999px; }
+    .filter-btn {
+      border: 0; background: transparent;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font: inherit; font-size: 13px; font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
     }
+    .filter-btn.active { background: var(--card); color: var(--teal-dark); box-shadow: var(--shadow-sm); }
+    .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+    .checkbox-label input { accent-color: var(--teal); width: 15px; height: 15px; }
 
-    .chat-card {
-      padding: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      height: 620px;
+    /* ---------- QR ---------- */
+    .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .qr-frame {
+      width: 230px; height: 230px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid; place-items: center;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
     }
+    .qr-frame svg { width: 100%; height: 100%; display: block; }
+    .qr-steps { margin: 6px 0 0 18px; font-size: 13px; color: var(--text-muted); }
+    .qr-steps li { margin-bottom: 5px; }
 
+    /* ---------- SALVAGUARDAS ---------- */
+    .safeguard {
+      display: flex; gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .safeguard:last-child { border-bottom: 0; padding-bottom: 0; }
+    .safeguard-icon {
+      width: 32px; height: 32px; flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      display: grid; place-items: center;
+      font-size: 13px;
+    }
+    .safeguard h4 { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+    .safeguard p { font-size: 13px; color: var(--text-muted); }
+
+    /* ---------- CHAT ---------- */
+    .sim-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1080px) { .sim-layout { grid-template-columns: 1fr; } }
+    .chat-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 640px; }
     .chat-header {
-      background: #0d2119;
-      color: #ffffff;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--teal-deep);
+      color: #fff;
     }
-
-    .chat-header-info {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
+    .chat-header-info { display: flex; align-items: center; gap: 11px; }
     .chat-avatar {
-      width: 36px;
-      height: 36px;
+      width: 38px; height: 38px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #10b981, #0f766e);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 15px;
+      background: rgba(255,255,255,.14);
+      display: grid; place-items: center;
+      font-size: 16px;
     }
-
+    .chat-name { font-weight: 700; font-size: 14.5px; }
+    .chat-jid { font-size: 11.5px; color: #9ec7bf; }
     .chat-messages {
       flex: 1;
       overflow-y: auto;
-      padding: 18px;
-      background: #ece5dd;
-      background-image: radial-gradient(rgba(15, 31, 23, 0.05) 1px, transparent 1px);
-      background-size: 18px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      padding: 20px;
+      background: #eef4f2;
+      display: flex; flex-direction: column; gap: 10px;
     }
-
     .bubble {
-      max-width: 82%;
-      padding: 10px 13px;
-      border-radius: 12px;
-      font-size: 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-    }
-
-    .bubble-gerador {
-      align-self: flex-end;
-      background: #d9fdd3;
-      color: #111b21;
-      border-bottom-right-radius: 3px;
-    }
-
-    .bubble-bot {
-      align-self: flex-start;
-      background: #ffffff;
-      color: #111b21;
-      border-bottom-left-radius: 3px;
-    }
-
-    .bubble-atendente {
-      align-self: flex-start;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      border-bottom-left-radius: 3px;
-    }
-
-    .bubble-meta {
-      font-size: 11px;
-      color: #667781;
-      margin-top: 5px;
-      display: flex;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .bubble img {
-      max-width: 220px;
-      max-height: 180px;
-      border-radius: 8px;
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      max-width: 78%;
       padding: 10px 14px;
-      background: #f6f8f7;
-      border-top: 1px solid var(--border);
+      border-radius: 16px;
+      font-size: 13.8px;
+      line-height: 1.5;
+      box-shadow: var(--shadow-sm);
+      word-wrap: break-word;
     }
-
+    .bubble img { max-width: 100%; border-radius: 10px; margin-bottom: 7px; display: block; }
+    .bubble-gerador { align-self: flex-end; background: #d6f3e9; border-bottom-right-radius: 5px; color: #0c3b34; }
+    .bubble-bot { align-self: flex-start; background: #fff; border-bottom-left-radius: 5px; }
+    .bubble-atendente { align-self: flex-start; background: #fff6e4; border-bottom-left-radius: 5px; border: 1px solid #f2e2c2; }
+    .bubble-meta { font-size: 10.5px; color: var(--text-soft); margin-top: 5px; text-align: right; }
+    .quick-chips {
+      display: flex; gap: 7px; flex-wrap: wrap;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
     .chip {
-      appearance: none;
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
-      color: var(--text);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
       border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .chip:hover {
-      border-color: var(--brand);
-      color: var(--brand);
-      background: var(--brand-light);
-    }
-
-    .chat-form {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 14px;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-    }
-
-    .file-label {
-      cursor: pointer;
-      padding: 9px 11px;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-
-    .file-label:hover { background: var(--brand-light); border-color: var(--brand); }
-
-    /* Lists: Queue, Pickups, Rules */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .filter-group {
-      display: inline-flex;
-      background: #e9efec;
-      padding: 3px;
-      border-radius: 10px;
-      gap: 3px;
-    }
-
-    .filter-btn {
-      appearance: none;
-      border: none;
-      background: transparent;
       padding: 6px 13px;
-      border-radius: 7px;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
+      font: inherit; font-size: 12.5px; font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
     }
-
-    .filter-btn.active {
-      background: #ffffff;
-      color: var(--text);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    .chip:hover { border-color: var(--teal); color: var(--teal-dark); background: var(--teal-soft); }
+    .chat-form {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
     }
-
-    .stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    .file-label {
+      width: 42px; height: 42px; flex-shrink: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 15px;
     }
+    .file-label:hover { border-color: var(--teal); color: var(--teal-dark); background: var(--teal-soft); }
 
+    /* ---------- LISTAS ---------- */
+    .item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .thread { display: flex; flex-direction: column; gap: 9px; }
+    .thread-msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.3px;
+      background: var(--border-soft);
+      border-left: 3px solid var(--border);
+    }
+    .thread-msg.gerador { background: #eef7f4; border-left-color: var(--teal); }
+    .thread-msg.bot { background: var(--border-soft); border-left-color: var(--text-soft); }
+    .thread-msg.atendente { background: var(--amber-soft); border-left-color: var(--amber); }
+    .reply-box {
+      margin-top: 15px; padding-top: 15px;
+      border-top: 1px dashed var(--border);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .reply-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 11px; }
+    .meta-box {
+      background: var(--border-soft);
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+    .meta-box span {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+      color: var(--text-soft); font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .meta-box strong { font-size: 13.5px; color: var(--ink); font-weight: 600; }
+    .rule-tags { margin-top: 11px; }
+    .rule-source {
+      margin-top: 11px; padding-top: 11px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 11.5px; color: var(--text-soft);
+    }
     .empty-state {
       text-align: center;
-      padding: 44px 20px;
-      color: var(--text-muted);
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
+      padding: 48px 24px;
+      background: var(--card);
+      border: 1px dashed var(--border);
       border-radius: var(--radius);
+      color: var(--text-muted);
     }
+    .empty-state .ico { font-size: 34px; color: var(--teal); opacity: .5; margin-bottom: 12px; }
+    .empty-state strong { display: block; color: var(--ink); font-size: 15px; }
 
-    .empty-state .emoji { font-size: 30px; margin-bottom: 8px; }
-
-    .item-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+    /* ---------- TOAST ---------- */
+    .toast {
+      position: fixed; bottom: 26px; left: 50%;
+      transform: translate(-50%, 20px);
+      background: var(--teal-deep); color: #fff;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(11, 63, 58, .3);
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      z-index: 100;
     }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    .proto {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--brand-dark);
-      background: var(--brand-light);
-      padding: 3px 9px;
-      border-radius: 6px;
-    }
-
-    .thread {
-      background: var(--surface-alt);
+    /* ---------- HERO + GRÁFICO ---------- */
+    .hero-card {
+      background: var(--card);
       border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero-row { display: grid; grid-template-columns: minmax(230px, 300px) 1fr; gap: 28px; align-items: end; }
+    .hero-number { font-size: 44px; font-weight: 800; color: var(--ink); letter-spacing: -1.6px; line-height: 1.05; }
+    .hero-unit { font-size: 22px; font-weight: 700; color: var(--text-muted); letter-spacing: -.5px; }
+    .hero-caption { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+    .chart { position: relative; }
+    .chart-plot {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 4px; height: 210px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-col {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      height: 100%;
+      cursor: default;
+      position: relative;
+    }
+    .chart-bar {
+      width: 10px;
+      border-radius: 5px 5px 0 0;
+      background: #00b894;
+      transition: filter .12s;
+      min-height: 2px;
+    }
+    .chart-col.atual .chart-bar { background: #008a17; }
+    .chart-col:hover .chart-bar { filter: brightness(.88); }
+    .chart-xlabels { display: flex; justify-content: space-between; gap: 4px; margin-top: 9px; }
+    .chart-xlabel {
+      flex: 1; min-width: 0; text-align: center;
+      font-size: 11px; font-weight: 700; letter-spacing: .6px;
+      color: var(--text-soft);
+    }
+    .chart-xlabel.atual { color: #008a17; }
+    .chart-tip {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: var(--teal-deep); color: #fff;
+      padding: 8px 12px;
       border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-      max-height: 220px;
-      overflow-y: auto;
+      font-size: 12.5px; line-height: 1.45;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .12s;
+      z-index: 5;
+      box-shadow: 0 6px 18px rgba(11, 63, 58, .28);
     }
+    .chart-tip.show { opacity: 1; }
+    .chart-tip strong { font-weight: 700; }
 
-    .thread-msg {
-      font-size: 13.5px;
-      padding: 8px 11px;
-      border-radius: 8px;
-      white-space: pre-wrap;
+    .chart-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-top: 16px; padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
     }
-
-    .thread-msg.gerador { background: #ffffff; border: 1px solid var(--border); }
-    .thread-msg.bot { background: #f1f5f3; color: var(--text-muted); }
-    .thread-msg.atendente { background: var(--emerald-bg); border: 1px solid #a7f3d0; }
-
-    .reply-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .reply-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .checkbox-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
+    .link-btn {
+      border: 0; background: transparent;
+      font: inherit; font-size: 12.5px; font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0;
+    }
+    .link-btn:hover { color: var(--teal-dark); }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+    .data-table th, .data-table td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border-soft); }
+    .data-table th:first-child, .data-table td:first-child { text-align: left; }
+    .data-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-soft); }
+    .data-table tr.atual td { font-weight: 700; color: #008a17; }
+
+    /* ---------- HISTÓRIAS (fotos) ---------- */
+    .circle-item.foto .circle-inner { padding: 0; overflow: hidden; border-width: 3px; }
+    .circle-item.foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .circle-item.foto { cursor: pointer; }
+    .circle-papel { font-size: 10.5px; color: var(--teal-dark); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+
+    .aviso-exemplo {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--amber-soft);
+      border: 1px solid #f3e0bd;
+      color: #7a5410;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11.5px; font-weight: 600;
     }
 
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
+    /* ---------- MODAL ---------- */
+    .modal {
+      position: fixed; inset: 0;
+      background: rgba(10, 35, 32, .55);
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 24px;
+      z-index: 200;
     }
+    .modal.show { display: flex; }
+    .modal-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      max-width: 420px; width: 100%;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(10, 35, 32, .35);
+    }
+    .modal-foto { width: 100%; height: 230px; object-fit: cover; display: block; background: var(--border-soft); }
+    .modal-body { padding: 20px 22px 22px; }
+    .modal-nome { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -.4px; }
+    .modal-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .modal-frase {
+      margin: 14px 0;
+      padding-left: 14px;
+      border-left: 3px solid var(--teal);
+      font-size: 14.5px; line-height: 1.55; color: var(--text);
+    }
+    .modal-credito { font-size: 11px; color: var(--text-soft); margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+    .modal-credito a { color: var(--text-muted); text-decoration: underline; }
+    .modal-fechar { margin-top: 14px; width: 100%; }
 
-    .meta-box {
-      background: var(--surface-alt);
+    /* ---------- MARKETPLACE ---------- */
+    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .prod-card {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 12px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex; flex-direction: column;
+      text-align: left;
+      padding: 0;
+      font: inherit;
+      transition: transform .14s, box-shadow .14s;
     }
+    .prod-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    /* width explícita: <button> com display:flex não estica os filhos no Chrome. */
+    .prod-card > * { width: 100%; }
+    .prod-capa { position: relative; width: 100%; height: 170px; background: var(--border-soft); }
+    .prod-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-capa::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,35,32,.82) 0%, rgba(10,35,32,.25) 42%, transparent 70%);
+    }
+    .prod-nome {
+      position: absolute; left: 14px; right: 14px; bottom: 12px;
+      color: #fff; font-size: 15px; font-weight: 700; line-height: 1.3;
+      z-index: 1;
+      text-shadow: 0 1px 3px rgba(0,0,0,.4);
+    }
+    .prod-tag {
+      position: absolute; top: 12px; left: 12px; z-index: 1;
+      background: rgba(255,255,255,.92);
+      color: var(--teal-dark);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px; font-weight: 700;
+    }
+    .prod-body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .prod-fab { font-size: 12.5px; color: var(--text-muted); }
+    .prod-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+    .prod-stat strong { display: block; font-size: 16px; font-weight: 800; color: var(--ink); letter-spacing: -.3px; }
+    .prod-stat span { font-size: 10.5px; color: var(--text-soft); text-transform: uppercase; letter-spacing: .4px; font-weight: 700; }
 
-    .meta-box span {
-      display: block;
+    /* ---------- RASTREIO ---------- */
+    .rastreio-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .trilha { margin-top: 18px; display: flex; flex-direction: column; gap: 0; }
+    .trilha-item { display: flex; gap: 14px; }
+    .trilha-marca { display: flex; flex-direction: column; align-items: center; width: 26px; flex-shrink: 0; }
+    .trilha-bola {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
       font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-soft);
-      font-weight: 600;
+      background: var(--border-soft); color: var(--text-soft);
+      border: 2px solid var(--card);
     }
+    .trilha-item.feito .trilha-bola { background: var(--teal); color: #fff; }
+    .trilha-linha { flex: 1; width: 2px; background: var(--border); min-height: 16px; }
+    .trilha-item.feito .trilha-linha { background: var(--teal); }
+    .trilha-item:last-child .trilha-linha { display: none; }
+    .trilha-txt { padding-bottom: 16px; }
+    .trilha-tit { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .trilha-item:not(.feito) .trilha-tit { color: var(--text-soft); }
+    .trilha-det { font-size: 12.5px; color: var(--text-muted); }
 
-    .meta-box strong {
-      font-size: 13.5px;
-      color: var(--text);
+    .comprovante {
+      background: var(--teal-soft);
+      border: 1px solid #cfe9e2;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-top: 16px;
     }
+    .comprovante h4 { font-size: 14px; color: #0a5349; margin-bottom: 8px; }
+    .comprovante-linha { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(10,83,73,.1); }
+    .comprovante-linha:last-child { border-bottom: 0; }
+    .comprovante-linha img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
 
-    .rule-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .empresa-meta { font-size: 11px; color: var(--text-soft); text-align: center; margin-top: -4px; }
 
-    .rule-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 10px;
-    }
-
-    .tag {
-      font-size: 11.5px;
-      background: #eef3f0;
-      color: var(--text-muted);
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .rule-source {
-      margin-top: 10px;
-      padding-top: 9px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-soft);
-    }
-
-    .toast {
-      position: fixed;
-      right: 22px;
-      bottom: 22px;
-      background: #0d2119;
-      color: #ffffff;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 99;
-    }
-
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .two-col, .sim-layout, .rule-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 760px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; height: auto; position: static; }
-      .main { padding: 18px; }
+    @media (max-width: 860px) {
+      .topbar-inner { flex-wrap: wrap; gap: 14px; }
+      .search { order: 3; max-width: none; flex-basis: 100%; }
+      .wa-chip { display: none; }
+      .page-title { font-size: 22px; }
+      .stat { min-width: 120px; }
     }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">♻️</div>
-      <div>
-        <div class="brand-title" id="sidebarBotName">Giro · Reciclagem</div>
-        <div class="brand-sub">Núcleo de Atendimento</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"><i class="fa-solid fa-recycle"></i></span>
+        <div>
+          <div class="brand-title" id="sidebarBotName">Giro · Reciclagem</div>
+          <div class="brand-sub">Núcleo de atendimento</div>
+        </div>
+      </div>
+
+      <form class="search" id="searchForm" autocomplete="off">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="globalSearch" type="search" placeholder="Buscar uma regra: caixa de pizza, vidro, óleo de cozinha..." />
+        <button class="search-clear" type="button" id="searchClear" aria-label="Limpar busca">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </form>
+
+      <div class="topbar-right">
+        <span class="wa-chip">
+          <span class="dot" id="sidebarDot"></span>
+          <span id="sidebarWaText">Aguardando QR</span>
+        </span>
+        <button class="icon-btn" type="button" onclick="mudarAba('fila')" aria-label="Fila humana">
+          <i class="fa-regular fa-bell"></i>
+          <span class="bell-badge" id="bellCount">0</span>
+        </button>
+        <div class="avatar" title="Cooperativa">CO</div>
       </div>
     </div>
 
-    <nav class="nav">
-      <button class="nav-btn active" data-view="visao">
-        <span class="ico">📊</span> Visão Geral & WhatsApp
-      </button>
-      <button class="nav-btn" data-view="simulador">
-        <span class="ico">💬</span> Simulador do Bot
-      </button>
-      <button class="nav-btn" data-view="fila">
-        <span class="ico">🙋</span> Fila Humana
-        <span class="nav-badge" id="badgeFila">0</span>
-      </button>
-      <button class="nav-btn" data-view="retiradas">
-        <span class="ico">🚚</span> Retiradas
-        <span class="nav-badge" id="badgeRetiradas">0</span>
-      </button>
-      <button class="nav-btn" data-view="regras">
-        <span class="ico">📘</span> Base de Regras
-        <span class="nav-badge" id="badgeRegras">0</span>
-      </button>
+    <nav class="tabs">
+      <div class="tabs-inner">
+        <button class="nav-btn active" data-view="visao">
+          <i class="fa-solid fa-gauge-high"></i> Visão geral
+        </button>
+        <button class="nav-btn" data-view="simulador">
+          <i class="fa-solid fa-comments"></i> Simulador
+        </button>
+        <button class="nav-btn" data-view="fila">
+          <i class="fa-solid fa-headset"></i> Fila humana
+          <span class="nav-badge" id="badgeFila">0</span>
+        </button>
+        <button class="nav-btn" data-view="retiradas">
+          <i class="fa-solid fa-truck"></i> Retiradas
+          <span class="nav-badge" id="badgeRetiradas">0</span>
+        </button>
+        <button class="nav-btn" data-view="regras">
+          <i class="fa-solid fa-book-open"></i> Base de regras
+          <span class="nav-badge" id="badgeRegras">0</span>
+        </button>
+        <button class="nav-btn" data-view="mercado">
+          <i class="fa-solid fa-store"></i> Marketplace
+        </button>
+        <button class="nav-btn" data-view="config">
+          <i class="fa-solid fa-gear"></i> Configurações
+        </button>
+      </div>
     </nav>
-
-    <div class="sidebar-footer">
-      <div class="status-line">
-        <span class="dot" id="sidebarDot"></span>
-        <span id="sidebarWaText">Aguardando QR</span>
-      </div>
-      <div id="sidebarWaSub">Servidor MCP ativo na porta 3333</div>
-    </div>
-  </aside>
+  </header>
 
   <main class="main">
-    <!-- VISÃO GERAL -->
+    <!-- ============ VISÃO GERAL ============ -->
     <section id="view-visao" class="view active">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Painel do Núcleo de Reciclagem</h1>
-          <p class="page-desc">Acompanhe a conexão do WhatsApp, a fila humana, os pedidos de retirada e teste o atendimento ao vivo.</p>
-        </div>
-        <button class="btn btn-primary" onclick="mudarAba('simulador')">💬 Abrir Simulador do Bot</button>
-      </div>
-
-      <div id="llmBanner"></div>
-
-      <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-label">WhatsApp</div>
-          <div class="kpi-value" id="kpiWa">Desconectado</div>
-          <div class="kpi-sub" id="kpiWaSub">Aguardando leitura do QR</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Fila Humana</div>
-          <div class="kpi-value" id="kpiFila">0</div>
-          <div class="kpi-sub" id="kpiFilaSub">Atendimentos abertos</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Retiradas</div>
-          <div class="kpi-value" id="kpiRetiradas">0</div>
-          <div class="kpi-sub" id="kpiRetiradasSub">Aguardando coordenador</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Base de Regras</div>
-          <div class="kpi-value" id="kpiRegras">0</div>
-          <div class="kpi-sub" id="kpiRegrasSub">Regras de separação</div>
+          <h1 class="page-title">Painel do núcleo</h1>
+          <p class="page-desc">O que a cooperativa recebeu pelo WhatsApp, mês a mês.</p>
         </div>
       </div>
 
-      <div class="two-col">
-        <div class="card">
-          <div class="section-title">📱 Conexão WhatsApp (Baileys)</div>
-          <p class="section-sub">Conecte o número da cooperativa escaneando o QR atualizado automaticamente.</p>
-          <div class="qr-wrap" id="qrContainer">
-            <div class="qr-frame" id="qrFrame">Carregando QR...</div>
-            <div id="qrStatusText" style="font-size: 13.5px; font-weight: 600;">Gerando código QR...</div>
-            <ol class="qr-steps">
-              <li>Abra o WhatsApp no celular da cooperativa</li>
-              <li>Vá em <strong>Aparelhos conectados &gt; Conectar aparelho</strong></li>
-              <li>Aponte a câmera para o QR code acima</li>
-            </ol>
+      <div class="hero-card">
+        <div class="hero-row">
+          <div>
+            <div class="hero-number"><span id="heroTotal">0</span> <span class="hero-unit">pedidos</span></div>
+            <div class="hero-caption" id="heroCaption">Pedidos de retirada registrados</div>
+          </div>
+
+          <div class="chart">
+            <div class="chart-plot" id="chartPlot"></div>
+            <div class="chart-xlabels" id="chartLabels"></div>
+            <div class="chart-tip" id="chartTip"></div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="section-title">🛡️ Regras de Desenho (cobradas em código)</div>
-          <p class="section-sub">Garantias arquiteturais ativas neste servidor e no MCP.</p>
-
-          <div class="safeguard">
-            <h4>1. Sem fonte, sem resposta</h4>
-            <p>Se a busca nas regras não atinge pontuação mínima (<strong id="infoMinScore">2</strong>), a IA nem é chamada. Se ela responder sem citar um ID de regra enviado, a resposta é descartada e a dúvida segue para a <strong>Fila Humana</strong>.</p>
+        <div class="chart-foot">
+          <div class="stat-items" style="gap: 10px;">
+            <div class="stat">
+              <div class="stat-value" id="kpiMes">0</div>
+              <div class="stat-label" id="kpiMesSub">pedidos neste mês</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="kpiGeradores">0</div>
+              <div class="stat-label">geradores atendidos</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="kpiEmpresas">0</div>
+              <div class="stat-label">empresas parceiras</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="kpiRegras">0</div>
+              <div class="stat-label">regras de separação</div>
+            </div>
           </div>
-
-          <div class="safeguard">
-            <h4>2. A IA só propõe o material</h4>
-            <p>No pedido de retirada por foto, a IA sugere o tipo de material e o gerador sempre confirma ou escolhe manualmente da lista antes de registrar o protocolo.</p>
+          <div class="stat-actions">
+            <button class="btn btn-primary" onclick="mudarAba('retiradas')">
+              <i class="fa-solid fa-truck"></i> Ver retiradas
+            </button>
+            <button class="btn btn-dark" onclick="mudarAba('fila')">
+              <i class="fa-solid fa-headset"></i> Ver fila
+            </button>
           </div>
+        </div>
 
-          <div class="safeguard">
-            <h4>3. A IA não distribui carga</h4>
-            <p>Nenhuma ferramenta — nem no painel nem no servidor MCP — escolhe o catador. Todo pedido nasce como <code>aguardando_coordenador</code> para decisão humana da cooperativa.</p>
+        <div class="chart-foot" style="margin-top: 10px; padding-top: 10px;">
+          <button class="link-btn" id="btnTabela" onclick="alternarTabela()">
+            <i class="fa-solid fa-table"></i> Ver os números em tabela
+          </button>
+          <span style="font-size: 12px; color: var(--text-soft);" id="chartNota"></span>
+        </div>
+        <div id="tabelaSerie" style="display: none;"></div>
+      </div>
+
+      <div id="llmBanner" style="margin-top: 18px;"></div>
+
+      <div class="section-head">
+        <h2>Histórias de quem faz</h2>
+        <span class="aviso-exemplo"><i class="fa-solid fa-circle-info"></i> fotos e nomes de exemplo</span>
+      </div>
+      <div class="circle-row" id="pessoasLista"></div>
+
+      <div class="section-head">
+        <h2>Empresas participantes</h2>
+        <button class="pill-link" onclick="mudarAba('config')">Gerenciar</button>
+      </div>
+      <div class="circle-row" id="empresasLista"></div>
+
+      <div class="section-head">
+        <h2>Regras de desenho</h2>
+      </div>
+      <div class="card">
+        <p class="card-sub">Garantias cobradas em código, neste servidor e no MCP.</p>
+
+        <div class="safeguard">
+          <div class="safeguard-icon"><i class="fa-solid fa-quote-right"></i></div>
+          <div>
+            <h4>Sem fonte, sem resposta</h4>
+            <p>Se a busca não atinge a pontuação mínima (<strong id="infoMinScore">2</strong>), a IA nem é chamada. Se ela responder sem citar uma regra enviada, a resposta é descartada e a dúvida vai para a fila humana.</p>
           </div>
+        </div>
 
-          <div class="safeguard">
-            <h4>4. Consentimento LGPD no primeiro contato</h4>
-            <p>O bot solicita o <strong>SIM</strong> antes de avançar para o menu, tirar dúvidas ou registrar retiradas. <code>menu</code> volta ao início de qualquer etapa.</p>
+        <div class="safeguard">
+          <div class="safeguard-icon"><i class="fa-solid fa-camera"></i></div>
+          <div>
+            <h4>A IA só propõe o material</h4>
+            <p>Na retirada por foto, a IA sugere o tipo e o gerador confirma ou escolhe da lista antes de gerar o protocolo.</p>
+          </div>
+        </div>
+
+        <div class="safeguard">
+          <div class="safeguard-icon"><i class="fa-solid fa-user-check"></i></div>
+          <div>
+            <h4>A IA não distribui carga</h4>
+            <p>Nenhuma ferramenta, nem no painel nem no MCP, escolhe o catador. Todo pedido nasce como <code>aguardando_coordenador</code>.</p>
+          </div>
+        </div>
+
+        <div class="safeguard">
+          <div class="safeguard-icon"><i class="fa-solid fa-lock"></i></div>
+          <div>
+            <h4>Consentimento LGPD no primeiro contato</h4>
+            <p>O bot pede o <strong>SIM</strong> antes do menu, das dúvidas e das retiradas. <code>menu</code> volta ao início de qualquer etapa.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SIMULADOR -->
+    <!-- ============ SIMULADOR ============ -->
     <section id="view-simulador" class="view">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Simulador de Atendimento (WhatsApp)</h1>
-          <p class="page-desc">Teste todo o fluxo real do bot sem precisar de celular: consentimento, dúvidas, fila humana e pedido de retirada.</p>
+          <h1 class="page-title">Simulador de atendimento</h1>
+          <p class="page-desc">Teste o fluxo inteiro sem celular: consentimento, dúvida, fila humana e pedido de retirada.</p>
         </div>
-        <button class="btn btn-outline" onclick="resetarSimulador()">🔄 Novo Gerador (Resetar)</button>
+        <button class="btn btn-outline" onclick="resetarSimulador()">
+          <i class="fa-solid fa-rotate"></i> Novo gerador
+        </button>
       </div>
 
       <div class="sim-layout">
         <div class="card chat-card">
           <div class="chat-header">
             <div class="chat-header-info">
-              <div class="chat-avatar">♻</div>
+              <div class="chat-avatar"><i class="fa-solid fa-recycle"></i></div>
               <div>
-                <div style="font-weight: 700; font-size: 14.5px;" id="chatBotName">Giro · Cooperativa</div>
-                <div style="font-size: 12px; color: #9ec0b0;" id="chatJidLabel">Sessão: simulador@web.local</div>
+                <div class="chat-name" id="chatBotName">Giro · Cooperativa</div>
+                <div class="chat-jid" id="chatJidLabel">Sessão: simulador@web.local</div>
               </div>
             </div>
             <span class="pill pill-green" id="chatEstadoPill">estado: consentimento</span>
           </div>
 
-          <div class="chat-messages" id="chatMessages">
-            <div class="empty-state" style="margin: auto; background: rgba(255,255,255,0.85);">
-              <div class="emoji">👋</div>
-              <strong>Envie "Oi" para iniciar a conversa</strong>
-              <p style="font-size: 13px; margin-top: 4px;">Você vai passar pelo consentimento LGPD, menu, dúvidas e retirada exatamente como no WhatsApp.</p>
-            </div>
-          </div>
+          <div class="chat-messages" id="chatMessages"></div>
 
           <div class="quick-chips">
             <button class="chip" onclick="enviarRapido('Oi')">Oi</button>
             <button class="chip" onclick="enviarRapido('SIM')">SIM</button>
             <button class="chip" onclick="enviarRapido('1')">1 · Dúvida</button>
             <button class="chip" onclick="enviarRapido('Caixa de pizza vai no reciclável?')">Caixa de pizza?</button>
-            <button class="chip" onclick="enviarRapido('2')">2 · Pedir retirada</button>
+            <button class="chip" onclick="enviarRapido('2')">2 · Retirada</button>
             <button class="chip" onclick="enviarRapido('pular')">pular foto</button>
             <button class="chip" onclick="enviarRapido('3')">3 · Pessoa</button>
             <button class="chip" onclick="enviarRapido('menu')">menu</button>
@@ -951,40 +1029,46 @@
 
           <form class="chat-form" id="chatForm">
             <label class="file-label" title="Enviar foto do material">
-              📷
+              <i class="fa-solid fa-camera"></i>
               <input type="file" id="chatFile" accept="image/*" style="display: none;" />
             </label>
             <input class="input" id="chatInput" type="text" placeholder="Digite como se fosse o gerador no WhatsApp..." autocomplete="off" />
-            <button class="btn btn-primary" type="submit" id="chatSendBtn">Enviar</button>
+            <button class="btn btn-primary" type="submit" id="chatSendBtn">
+              <i class="fa-solid fa-paper-plane"></i> Enviar
+            </button>
           </form>
         </div>
 
         <div class="card">
-          <div class="section-title">🧭 Como testar o fluxo completo</div>
-          <p class="section-sub">Roteiro rápido de validação:</p>
-          <ol class="qr-steps" style="margin-top: 0; font-size: 13.5px;">
-            <li style="margin-bottom: 8px;">Clique em <strong>Oi</strong> e depois em <strong>SIM</strong> para aprovar o consentimento LGPD.</li>
-            <li style="margin-bottom: 8px;">Clique em <strong>2 · Pedir retirada</strong>, depois <strong>pular foto</strong>, escolha o material (ex.: <code>1</code>), volume (<code>2</code>), digite um endereço e escolha o horário (<code>1</code>) — o protocolo <code>RT-00001</code> aparece na aba <strong>Retiradas</strong>.</li>
-            <li style="margin-bottom: 8px;">Clique em <strong>3 · Pessoa</strong> (ou envie uma dúvida sem chave de IA) para abrir um protocolo na <strong>Fila Humana</strong>.</li>
-            <li>Vá na aba <strong>Fila Humana</strong>, responda e encerre o atendimento — a resposta aparece aqui no chat!</li>
+          <div class="card-title"><i class="fa-solid fa-compass"></i> Roteiro de teste</div>
+          <p class="card-sub">Quatro passos para validar o núcleo inteiro.</p>
+          <ol class="qr-steps" style="margin-left: 16px; font-size: 13.3px;">
+            <li style="margin-bottom: 9px;">Clique em <strong>Oi</strong> e depois <strong>SIM</strong> para passar pelo consentimento LGPD.</li>
+            <li style="margin-bottom: 9px;">Clique em <strong>2 · Retirada</strong>, depois <strong>pular foto</strong>, escolha material (<code>1</code>), volume (<code>2</code>), digite um endereço e escolha o horário (<code>1</code>). O protocolo aparece em <strong>Retiradas</strong>.</li>
+            <li style="margin-bottom: 9px;">Clique em <strong>3 · Pessoa</strong> para abrir um protocolo na <strong>Fila humana</strong>.</li>
+            <li>Vá na <strong>Fila humana</strong>, responda e encerre: a resposta volta aqui no chat.</li>
           </ol>
-          <div id="previewFotoBox" style="display:none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
-            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Foto pronta para envio:</div>
-            <img id="previewFotoImg" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--border);" />
-            <button type="button" class="btn btn-outline" style="margin-top: 8px; width: 100%; justify-content: center;" onclick="limparFoto()">Remover foto</button>
+          <div id="previewFotoBox" style="display:none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-soft); margin-bottom: 8px;">Foto pronta para envio</div>
+            <img id="previewFotoImg" style="max-width: 100%; border-radius: 12px; border: 1px solid var(--border);" />
+            <button type="button" class="btn btn-outline" style="margin-top: 10px; width: 100%;" onclick="limparFoto()">
+              <i class="fa-solid fa-trash-can"></i> Remover foto
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FILA HUMANA -->
+    <!-- ============ FILA HUMANA ============ -->
     <section id="view-fila" class="view">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Fila Humana</h1>
-          <p class="page-desc">Atendimentos que a IA não pôde responder com fonte segura ou em que o gerador pediu para falar com uma pessoa.</p>
+          <h1 class="page-title">Fila humana</h1>
+          <p class="page-desc">Atendimentos que a IA não respondeu com fonte, ou em que o gerador pediu para falar com uma pessoa.</p>
         </div>
-        <button class="btn btn-outline" onclick="carregarFila()">↻ Atualizar</button>
+        <button class="btn btn-outline" onclick="carregarFila()">
+          <i class="fa-solid fa-arrows-rotate"></i> Atualizar
+        </button>
       </div>
 
       <div class="toolbar">
@@ -998,47 +1082,172 @@
       <div class="stack" id="filaLista"></div>
     </section>
 
-    <!-- RETIRADAS -->
+    <!-- ============ RETIRADAS ============ -->
     <section id="view-retiradas" class="view">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Pedidos de Retirada</h1>
-          <p class="page-desc">Todos os pedidos registrados pelos geradores. A distribuição para catadores é decisão exclusiva do coordenador.</p>
+          <h1 class="page-title">Pedidos de retirada</h1>
+          <p class="page-desc">Todos os pedidos dos geradores. A distribuição para catadores é decisão do coordenador.</p>
         </div>
-        <button class="btn btn-outline" onclick="carregarRetiradas()">↻ Atualizar</button>
+        <button class="btn btn-outline" onclick="carregarRetiradas()">
+          <i class="fa-solid fa-arrows-rotate"></i> Atualizar
+        </button>
       </div>
 
       <div class="banner banner-green">
-        <span>🛡️</span>
+        <i class="fa-solid fa-shield-halved"></i>
         <div><strong>Regra ativa:</strong> nenhum agente de IA distribui carga. Todo pedido chega como <code>aguardando_coordenador</code>.</div>
       </div>
 
       <div class="stack" id="retiradasLista"></div>
     </section>
 
-    <!-- REGRAS -->
+    <!-- ============ REGRAS ============ -->
     <section id="view-regras" class="view">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Base de Regras de Separação</h1>
-          <p class="page-desc">Pesquise com o mesmo motor de pontuação usado pelo bot antes de acionar a IA.</p>
+          <h1 class="page-title">Base de regras de separação</h1>
+          <p class="page-desc">Pesquise com o mesmo motor de pontuação que o bot usa antes de acionar a IA.</p>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom: 18px;">
-        <div style="display: flex; gap: 10px; align-items: center;">
-          <input class="input" id="buscaRegrasInput" type="search" placeholder="Teste a busca: ex. caixa de pizza, vidro quebrado, óleo de cozinha, pilha..." />
-          <button class="btn btn-outline" onclick="limparBuscaRegras()">Limpar</button>
+      <div class="section-head" style="margin-top: 0;">
+        <h2>Atalhos</h2>
+        <button class="pill-link" onclick="limparBuscaRegras()">Ver todas</button>
+      </div>
+      <div class="circle-row" id="regrasAtalhos"></div>
+
+      <div class="card" style="margin: 10px 0 18px;">
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <input class="input" id="buscaRegrasInput" type="search" style="flex: 1; min-width: 240px;" placeholder="Teste a busca: caixa de pizza, vidro quebrado, óleo de cozinha, pilha..." />
+          <button class="btn btn-outline" onclick="limparBuscaRegras()">
+            <i class="fa-solid fa-xmark"></i> Limpar
+          </button>
         </div>
-        <div id="buscaRegrasInfo" style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px;"></div>
+        <div id="buscaRegrasInfo" style="font-size: 12.5px; color: var(--text-muted); margin-top: 10px;"></div>
       </div>
 
       <div class="rule-grid" id="regrasLista"></div>
     </section>
+    <!-- ============ MARKETPLACE ============ -->
+    <section id="view-mercado" class="view">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Marketplace circular</h1>
+          <p class="page-desc">O que o material recolhido virou. Cada produto aponta para os fardos e para os pedidos que entraram nele.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 22px;">
+        <div class="card-title"><i class="fa-solid fa-route"></i> Rastrear um pedido</div>
+        <p class="card-sub">Digite o protocolo que o gerador recebeu no WhatsApp e veja onde o material dele parou.</p>
+        <form class="rastreio-form" id="rastreioForm">
+          <input class="input" id="rastreioInput" style="flex:1; min-width:220px;" placeholder="RT-00001" autocomplete="off" />
+          <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Rastrear</button>
+        </form>
+        <div id="rastreioResultado"></div>
+      </div>
+
+      <div class="section-head" style="margin-top: 0;">
+        <h2>Produtos</h2>
+        <span class="aviso-exemplo"><i class="fa-solid fa-circle-info"></i> catálogo e fotos de exemplo</span>
+      </div>
+      <div class="prod-grid" id="produtosLista"></div>
+    </section>
+
+    <!-- ============ CONFIGURAÇÕES ============ -->
+    <section id="view-config" class="view">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Configurações</h1>
+          <p class="page-desc">Conexão do número da cooperativa, IA e servidor MCP.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><i class="fa-brands fa-whatsapp"></i> Conexão WhatsApp (Baileys)</div>
+          <p class="card-sub" id="sidebarWaSub">Servidor MCP ativo</p>
+          <div class="qr-wrap" id="qrContainer">
+            <div class="qr-frame" id="qrFrame">Carregando QR...</div>
+            <div id="qrStatusText" style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Gerando código QR...</div>
+            <ol class="qr-steps">
+              <li>Abra o WhatsApp no celular da cooperativa</li>
+              <li>Vá em <strong>Aparelhos conectados &gt; Conectar aparelho</strong></li>
+              <li>Aponte a câmera para o QR acima</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-sliders"></i> Serviço</div>
+          <p class="card-sub">Valores lidos do <code>.env</code> no start do processo.</p>
+          <div class="meta-grid">
+            <div class="meta-box"><span><i class="fa-solid fa-robot"></i> Modelo de IA</span><strong id="cfgModelo">—</strong></div>
+            <div class="meta-box"><span><i class="fa-solid fa-key"></i> Chave de IA</span><strong id="cfgChave">—</strong></div>
+            <div class="meta-box"><span><i class="fa-solid fa-filter"></i> Pontuação mínima</span><strong id="cfgScore">—</strong></div>
+            <div class="meta-box"><span><i class="fa-solid fa-plug"></i> Porta do MCP</span><strong id="cfgPorta">—</strong></div>
+            <div class="meta-box"><span><i class="fa-solid fa-book-open"></i> Regras carregadas</span><strong id="cfgRegras">—</strong></div>
+            <div class="meta-box"><span><i class="fa-solid fa-building"></i> Empresas parceiras</span><strong id="cfgEmpresas">—</strong></div>
+          </div>
+
+          <div class="banner banner-amber" style="margin: 18px 0 0;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+              <strong>Este painel não tem senha</strong> e o processo escuta em todas as interfaces da máquina.
+              Quem alcançar esta porta na rede lê a fila e responde pelo número da cooperativa.
+              O <code>/mcp</code> na mesma porta exige <code>MCP_TOKEN</code>; o painel não.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Empresas participantes</h2>
+      </div>
+      <div class="card">
+        <p class="card-sub">
+          Base de exemplo em <code>src/data/empresas.json</code>. Troque pelas empresas que de fato
+          assinaram parceria antes de mostrar a qualquer pessoa de fora.
+        </p>
+        <div class="stack" id="empresasTabela"></div>
+      </div>
+    </section>
+
   </main>
 
-  <div class="toast" id="toast"></div>
+  <div class="modal" id="modalPessoa" onclick="if (event.target === this) fecharPessoa()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalNome">
+      <img class="modal-foto" id="modalFoto" alt="" />
+      <div class="modal-body">
+        <div class="modal-nome" id="modalNome"></div>
+        <div class="modal-meta" id="modalMeta"></div>
+        <p class="modal-frase" id="modalFrase"></p>
+        <div class="modal-credito" id="modalCredito"></div>
+        <button class="btn btn-outline modal-fechar" onclick="fecharPessoa()">Fechar</button>
+      </div>
+    </div>
+  </div>
 
+  <div class="modal" id="modalProduto" onclick="if (event.target === this) fecharProduto()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pmNome" style="max-width: 500px;">
+      <img class="modal-foto" id="pmFoto" alt="" />
+      <div class="modal-body">
+        <div class="modal-nome" id="pmNome"></div>
+        <div class="modal-meta" id="pmMeta"></div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 10px;" id="pmDescricao"></p>
+        <div class="meta-grid" style="margin-top: 14px;" id="pmStats"></div>
+        <div style="margin-top: 14px; font-size: 13px; color: var(--text-muted);" id="pmCadeia"></div>
+        <button class="btn btn-primary" style="width:100%; margin-top: 16px;" id="pmAvisar">
+          <i class="fa-brands fa-whatsapp"></i> Avisar os geradores
+        </button>
+        <div class="modal-credito" id="pmCredito"></div>
+        <button class="btn btn-outline modal-fechar" onclick="fecharProduto()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
   <script>
     const state = {
       aba: 'visao',
@@ -1087,13 +1296,48 @@
       toast._t = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
+    /**
+     * Ícone Font Awesome do assunto da regra.
+     * Casa primeiro no título (mais específico) e só depois nas palavras-chave,
+     * senão "caixa de pizza" viraria óleo por causa da palavra "gordura".
+     */
+    const ICONES_REGRA = [
+      [/longa vida|tetra/, 'fa-box-archive'],
+      [/isopor/, 'fa-cube'],
+      [/pilha|bateria|eletr[ôo]nic|l[âa]mpada/, 'fa-car-battery'],
+      [/metaliz|metal|lata|alum[ií]nio|ferro/, 'fa-cubes-stacked'],
+      [/[óo]leo|gordura/, 'fa-oil-can'],
+      [/vidro|caco/, 'fa-wine-bottle'],
+      [/seringa|perfuro|rem[ée]dio|sa[úu]de/, 'fa-syringe'],
+      [/entulho|constru/, 'fa-trowel-bricks'],
+      [/suja|contamin|enxagu|lavar/, 'fa-soap'],
+      [/higi[êe]nic|guardanapo|len[çc]o|fralda|absorvente|rejeito|n[ãa]o recicl|lixo comum/, 'fa-trash-can'],
+      [/org[âa]nic|resto de comida|alimento/, 'fa-apple-whole'],
+      [/papel|papel[ãa]o|caixa|jornal|revista/, 'fa-newspaper'],
+      [/sacola|filme|pl[áa]stic|pet|garrafa|embalagem/, 'fa-bottle-water'],
+    ];
+
+    function iconeRegra(regra) {
+      const titulo = String(regra.titulo || '').toLowerCase();
+      for (const [re, ico] of ICONES_REGRA) if (re.test(titulo)) return ico;
+      const palavras = (regra.palavras || []).join(' ').toLowerCase();
+      for (const [re, ico] of ICONES_REGRA) if (re.test(palavras)) return ico;
+      return 'fa-recycle';
+    }
+
+    const ABAS = ['visao', 'simulador', 'fila', 'retiradas', 'regras', 'mercado', 'config'];
+
     function mudarAba(nome) {
+      if (!ABAS.includes(nome)) nome = 'visao';
       state.aba = nome;
+      if (location.hash.slice(1) !== nome) history.replaceState(null, '', `#${nome}`);
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === nome));
       document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${nome}`));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (nome === 'fila') carregarFila();
       if (nome === 'retiradas') carregarRetiradas();
       if (nome === 'regras') carregarRegras(document.getElementById('buscaRegrasInput').value);
+      if (nome === 'mercado') carregarProdutos();
       if (nome === 'simulador') carregarHistoricoSimulador();
     }
 
@@ -1109,6 +1353,37 @@
       });
     });
 
+    // Busca do topo: joga direto na base de regras
+    const elBusca = document.getElementById('globalSearch');
+    const elBuscaForm = document.getElementById('searchForm');
+    let buscaTopoTimer = null;
+
+    elBusca.addEventListener('input', () => {
+      elBuscaForm.classList.toggle('filled', elBusca.value.length > 0);
+      clearTimeout(buscaTopoTimer);
+      buscaTopoTimer = setTimeout(() => {
+        const q = elBusca.value.trim();
+        if (!q) return;
+        document.getElementById('buscaRegrasInput').value = q;
+        if (state.aba !== 'regras') mudarAba('regras');
+        else carregarRegras(q);
+      }, 260);
+    });
+
+    elBuscaForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = elBusca.value.trim();
+      document.getElementById('buscaRegrasInput').value = q;
+      mudarAba('regras');
+    });
+
+    document.getElementById('searchClear').addEventListener('click', () => {
+      elBusca.value = '';
+      elBuscaForm.classList.remove('filled');
+      limparBuscaRegras();
+      elBusca.focus();
+    });
+
     async function carregarEstado() {
       try {
         const res = await fetch('/api/estado');
@@ -1119,52 +1394,44 @@
         document.getElementById('chatBotName').textContent = `${d.botName} · Cooperativa`;
         document.getElementById('infoMinScore').textContent = d.minRuleScore;
 
-        // Sidebar WA status
         const dot = document.getElementById('sidebarDot');
         dot.classList.toggle('online', d.whatsapp.conectado);
-        document.getElementById('sidebarWaText').textContent = d.whatsapp.conectado
-          ? `WhatsApp conectado`
-          : 'WhatsApp aguardando QR';
+        document.getElementById('sidebarWaText').textContent = d.whatsapp.conectado ? 'WhatsApp conectado' : 'Aguardando QR';
         document.getElementById('sidebarWaSub').textContent = d.whatsapp.conectado && d.whatsapp.numero
-          ? `Número: ${d.whatsapp.numero}`
-          : `MCP ativo na porta ${d.mcpPort}`;
+          ? `Número ${d.whatsapp.numero} · MCP na porta ${d.mcpPort}`
+          : `Servidor MCP ativo na porta ${d.mcpPort}`;
 
-        // Badges
         const badgeFila = document.getElementById('badgeFila');
         badgeFila.textContent = d.resumo.filaAberta;
         badgeFila.classList.toggle('alert', d.resumo.filaAberta > 0);
         document.getElementById('badgeRetiradas').textContent = d.resumo.retiradasAguardando;
         document.getElementById('badgeRegras').textContent = d.resumo.regrasTotal;
 
-        // KPIs
-        document.getElementById('kpiWa').textContent = d.whatsapp.conectado ? 'Conectado' : 'Aguardando';
-        document.getElementById('kpiWa').style.color = d.whatsapp.conectado ? 'var(--emerald)' : 'var(--amber)';
-        document.getElementById('kpiWaSub').textContent = d.whatsapp.conectado
-          ? (d.whatsapp.numero ? `Número ${d.whatsapp.numero}` : 'Sessão ativa')
-          : (d.whatsapp.temQr ? 'QR pronto para leitura' : 'Conectando ao WhatsApp...');
-
-        document.getElementById('kpiFila').textContent = d.resumo.filaAberta;
-        document.getElementById('kpiFilaSub').textContent = `${d.resumo.filaTotal} no histórico`;
-
-        document.getElementById('kpiRetiradas').textContent = d.resumo.retiradasAguardando;
-        document.getElementById('kpiRetiradasSub').textContent = `${d.resumo.retiradasTotal} registradas no total`;
+        const bell = document.getElementById('bellCount');
+        bell.textContent = d.resumo.filaAberta;
+        bell.classList.toggle('show', d.resumo.filaAberta > 0);
 
         document.getElementById('kpiRegras').textContent = d.resumo.regrasTotal;
 
-        // LLM Banner
+        // Aba Configurações
+        document.getElementById('cfgModelo').textContent = d.llmModel;
+        document.getElementById('cfgChave').textContent = d.llmConfigured ? 'configurada' : 'vazia no .env';
+        document.getElementById('cfgScore').textContent = d.minRuleScore;
+        document.getElementById('cfgPorta').textContent = d.mcpPort;
+        document.getElementById('cfgRegras').textContent = d.resumo.regrasTotal;
+
         const banner = document.getElementById('llmBanner');
         if (!d.llmConfigured) {
-          banner.innerHTML = `<div class="banner banner-amber"><span>⚠️</span><div><strong>LLM_API_KEY está vazia no .env:</strong> o bot, o menu, o consentimento e o pedido de retirada funcionam normalmente, mas dúvidas enviadas à IA serão encaminhadas para a <strong>Fila Humana</strong> até você configurar a chave de IA.</div></div>`;
+          banner.innerHTML = `<div class="banner banner-amber"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>LLM_API_KEY está vazia no .env:</strong> bot, menu, consentimento e retirada funcionam normalmente, mas toda dúvida vai para a <strong>fila humana</strong> até você configurar a chave.</div></div>`;
         } else {
-          banner.innerHTML = `<div class="banner banner-green"><span>✅</span><div><strong>IA configurada</strong> (${esc(d.llmModel)}) · Pontuação mínima de regra: ${d.minRuleScore}.</div></div>`;
+          banner.innerHTML = `<div class="banner banner-green"><i class="fa-solid fa-circle-check"></i><div><strong>IA configurada</strong> (${esc(d.llmModel)}) · pontuação mínima de regra: ${d.minRuleScore}.</div></div>`;
         }
 
-        // QR Code
         const qrFrame = document.getElementById('qrFrame');
         const qrStatusText = document.getElementById('qrStatusText');
         if (d.whatsapp.conectado) {
           state.ultimoQrSvg = null;
-          qrFrame.innerHTML = `<div style="text-align:center;color:var(--emerald);"><div style="font-size:48px;">✅</div><div style="font-weight:700;margin-top:6px;">Conectado!</div></div>`;
+          qrFrame.innerHTML = `<div style="text-align:center;color:var(--teal);"><i class="fa-solid fa-circle-check" style="font-size:46px;"></i><div style="font-weight:700;margin-top:10px;color:var(--ink);">Conectado</div></div>`;
           qrStatusText.textContent = d.whatsapp.numero ? `Conectado como ${d.whatsapp.numero}` : 'WhatsApp conectado com sucesso.';
         } else if (d.whatsapp.qrSvg) {
           if (state.ultimoQrSvg !== d.whatsapp.qrSvg) {
@@ -1173,7 +1440,7 @@
           }
           qrStatusText.textContent = 'QR ativo — escaneie com o WhatsApp';
         } else {
-          qrFrame.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">Aguardando QR do WhatsApp...</div>`;
+          qrFrame.innerHTML = `<div style="text-align:center;color:var(--text-soft);"><i class="fa-solid fa-qrcode" style="font-size:38px;opacity:.4;"></i><div style="font-size:12.5px;margin-top:8px;">Aguardando QR...</div></div>`;
           qrStatusText.textContent = 'Conectando aos servidores do WhatsApp...';
         }
       } catch {
@@ -1181,7 +1448,304 @@
       }
     }
 
-    // SIMULADOR
+    // ---------- MÉTRICAS ----------
+    const num = (n) => Number(n ?? 0).toLocaleString('pt-BR');
+    let serieAtual = [];
+
+    async function carregarMetricas() {
+      let d;
+      try {
+        d = await (await fetch('/api/metricas')).json();
+      } catch {
+        return;
+      }
+      serieAtual = d.serie;
+
+      document.getElementById('heroTotal').textContent = num(d.totalRetiradas);
+      document.getElementById('heroCaption').textContent =
+        `Pedidos de retirada registrados · ${num(d.totalAtendimentos)} dúvidas passaram pela fila humana`;
+      document.getElementById('kpiMes').textContent = num(d.mesAtual.retiradas);
+      document.getElementById('kpiMesSub').textContent = `pedidos em ${d.mesAtual.rotulo.toLowerCase()}`;
+      document.getElementById('kpiGeradores').textContent = num(d.geradoresAtendidos);
+      document.getElementById('kpiEmpresas').textContent = num(d.totalEmpresas);
+      document.getElementById('cfgEmpresas').textContent = num(d.totalEmpresas);
+      document.getElementById('chartNota').textContent = `Últimos 12 meses · ${d.mesAtual.rotulo} ainda em andamento`;
+
+      desenharGrafico(d.serie);
+      if (document.getElementById('tabelaSerie').style.display !== 'none') montarTabela();
+    }
+
+    function desenharGrafico(serie) {
+      const plot = document.getElementById('chartPlot');
+      const labels = document.getElementById('chartLabels');
+      const tip = document.getElementById('chartTip');
+      const maximo = Math.max(1, ...serie.map((p) => p.retiradas));
+
+      plot.innerHTML = serie
+        .map((p, i) => {
+          // 2px de piso para o mês zerado ainda ocupar lugar na linha de base.
+          const alturaPct = p.retiradas === 0 ? 0 : Math.max(3, (p.retiradas / maximo) * 100);
+          return `<div class="chart-col${p.atual ? ' atual' : ''}" data-i="${i}"
+                       role="img" aria-label="${p.rotulo} de ${p.ano}: ${p.retiradas} pedidos, ${p.atendimentos} dúvidas">
+            <div class="chart-bar" style="height:${alturaPct}%"></div>
+          </div>`;
+        })
+        .join('');
+
+      labels.innerHTML = serie
+        .map((p) => `<div class="chart-xlabel${p.atual ? ' atual' : ''}">${p.rotulo}</div>`)
+        .join('');
+
+      plot.querySelectorAll('.chart-col').forEach((col) => {
+        col.addEventListener('mouseenter', () => {
+          const p = serie[Number(col.dataset.i)];
+          tip.innerHTML = `<strong>${p.rotulo} ${p.ano}</strong><br>${num(p.retiradas)} pedidos · ${num(p.atendimentos)} dúvidas`;
+          tip.style.left = `${col.offsetLeft + col.offsetWidth / 2}px`;
+          tip.style.top = `${col.offsetTop - 8}px`;
+          tip.classList.add('show');
+        });
+        col.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      });
+    }
+
+    function montarTabela() {
+      const linhas = serieAtual
+        .map((p) => `<tr class="${p.atual ? 'atual' : ''}">
+          <td>${p.rotulo} ${p.ano}${p.atual ? ' (em andamento)' : ''}</td>
+          <td>${num(p.retiradas)}</td>
+          <td>${num(p.atendimentos)}</td>
+        </tr>`)
+        .join('');
+      document.getElementById('tabelaSerie').innerHTML = `<table class="data-table">
+        <thead><tr><th>Mês</th><th>Pedidos de retirada</th><th>Dúvidas na fila</th></tr></thead>
+        <tbody>${linhas}</tbody>
+      </table>`;
+    }
+
+    function alternarTabela() {
+      const box = document.getElementById('tabelaSerie');
+      const btn = document.getElementById('btnTabela');
+      const abrindo = box.style.display === 'none';
+      box.style.display = abrindo ? 'block' : 'none';
+      btn.innerHTML = abrindo
+        ? '<i class="fa-solid fa-chart-simple"></i> Esconder a tabela'
+        : '<i class="fa-solid fa-table"></i> Ver os números em tabela';
+      if (abrindo) montarTabela();
+    }
+
+    // ---------- MARKETPLACE E RASTREIO ----------
+    let produtosCache = [];
+
+    async function carregarProdutos() {
+      try {
+        produtosCache = (await (await fetch('/api/produtos')).json()).produtos;
+      } catch {
+        return;
+      }
+
+      const el = document.getElementById('produtosLista');
+      if (!produtosCache.length) {
+        el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+          <div class="ico"><i class="fa-solid fa-store"></i></div>
+          <strong>Nenhum produto ainda</strong>
+          <p style="font-size:13px;margin-top:6px;">Os produtos aparecem quando um lote é industrializado. Rode <code>npm run seed</code> com o servidor parado para ver a cadeia com dados de exemplo.</p>
+        </div>`;
+        return;
+      }
+
+      el.innerHTML = produtosCache
+        .map((p, i) => `<button class="prod-card" onclick="abrirProduto(${i})">
+          <div class="prod-capa">
+            <span class="prod-tag">${esc(p.categoria)}</span>
+            <img src="${esc(p.foto)}" alt="${esc(p.nome)} — foto ilustrativa" loading="lazy" />
+            <div class="prod-nome">${esc(p.nome)}</div>
+          </div>
+          <div class="prod-body">
+            <div class="prod-fab"><i class="fa-solid fa-industry"></i> ${esc(p.fabricante)} · ${esc(p.material)}</div>
+            <div class="prod-stats">
+              <div class="prod-stat"><strong>${num(p.pesoKgUsado)} kg</strong><span>material</span></div>
+              <div class="prod-stat"><strong>${num(p.totalPedidos)}</strong><span>pedidos</span></div>
+              <div class="prod-stat"><strong>${num(p.totalGeradores)}</strong><span>geradores</span></div>
+            </div>
+          </div>
+        </button>`)
+        .join('');
+    }
+
+    function abrirProduto(i) {
+      const p = produtosCache[i];
+      if (!p) return;
+      document.getElementById('pmFoto').src = p.foto;
+      document.getElementById('pmFoto').alt = `${p.nome} — foto ilustrativa`;
+      document.getElementById('pmNome').textContent = p.nome;
+      document.getElementById('pmMeta').textContent = `${p.fabricante} · ${p.categoria} · ${p.material}`;
+      document.getElementById('pmDescricao').textContent = p.descricao;
+      document.getElementById('pmStats').innerHTML = `
+        <div class="meta-box"><span><i class="fa-solid fa-weight-hanging"></i> Material</span><strong>${num(p.pesoKgUsado)} kg</strong></div>
+        <div class="meta-box"><span><i class="fa-solid fa-boxes-stacked"></i> Unidades</span><strong>${num(p.unidades)}</strong></div>
+        <div class="meta-box"><span><i class="fa-solid fa-truck"></i> Pedidos</span><strong>${num(p.totalPedidos)}</strong></div>
+        <div class="meta-box"><span><i class="fa-solid fa-users"></i> Geradores</span><strong>${num(p.totalGeradores)}</strong></div>`;
+      document.getElementById('pmCadeia').innerHTML =
+        `<i class="fa-solid fa-link" style="color:var(--teal)"></i> Fardos de origem: <strong>${p.lotes.map(esc).join(', ')}</strong>`;
+      document.getElementById('pmCredito').innerHTML =
+        `Foto ilustrativa de ${esc(p.fotoAutor || 'autor não informado')} ` +
+        `(<a href="${esc(p.fotoFonte)}" target="_blank" rel="noreferrer noopener">Wikimedia Commons</a>, ${esc(p.fotoLicenca)}), ` +
+        'não é uma peça desta cooperativa e o fabricante é exemplo. ' +
+        'Quem aparece na foto não tem ligação com este projeto.';
+      const btn = document.getElementById('pmAvisar');
+      btn.disabled = false;
+      btn.onclick = () => avisarGeradores(p.id, btn);
+      document.getElementById('modalProduto').classList.add('show');
+    }
+
+    function fecharProduto() {
+      document.getElementById('modalProduto').classList.remove('show');
+    }
+
+    async function avisarGeradores(id, btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/produtos/${encodeURIComponent(id)}/avisar`, { method: 'POST' });
+        const d = await res.json();
+        if (!res.ok) {
+          toast(d.erro || 'Não foi possível avisar.');
+          return;
+        }
+        toast(d.falhas.length
+          ? `${d.enviados} de ${d.geradores} avisados · ${d.falhas.length} falha(s)`
+          : `${d.enviados} gerador(es) avisados pelo WhatsApp.`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('rastreioForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const protocolo = document.getElementById('rastreioInput').value.trim();
+      const caixa = document.getElementById('rastreioResultado');
+      if (!protocolo) return;
+
+      const res = await fetch(`/api/rastrear?protocolo=${encodeURIComponent(protocolo)}`);
+      const d = await res.json();
+      if (!res.ok) {
+        caixa.innerHTML = `<div class="banner banner-amber" style="margin-top:16px;"><i class="fa-solid fa-triangle-exclamation"></i><div>${esc(d.erro)}</div></div>`;
+        return;
+      }
+
+      const trilha = d.etapas
+        .map((et) => `<div class="trilha-item${et.feito ? ' feito' : ''}">
+          <div class="trilha-marca">
+            <div class="trilha-bola"><i class="fa-solid fa-${et.feito ? 'check' : 'clock'}"></i></div>
+            <div class="trilha-linha"></div>
+          </div>
+          <div class="trilha-txt">
+            <div class="trilha-tit">${esc(et.titulo)}</div>
+            <div class="trilha-det">${esc(et.detalhe)}${et.em ? ` · ${dataHora(et.em)}` : ''}</div>
+          </div>
+        </div>`)
+        .join('');
+
+      const comprovante = d.produtos.length
+        ? `<div class="comprovante">
+            <h4><i class="fa-solid fa-certificate"></i> Comprovante de contribuição</h4>
+            ${d.produtos.map((p) => `<div class="comprovante-linha">
+              <img src="${esc(p.foto)}" alt="" />
+              <div>
+                <div style="font-weight:700;font-size:13.5px;color:#0a5349;">${esc(p.nome)}</div>
+                <div style="font-size:12.5px;color:#0a5349;opacity:.85;">
+                  ${p.suaParteKg} kg dos ${num(p.entradaTotalKg)} kg que entraram neste produto · ${esc(p.suaParteTexto)}
+                </div>
+              </div>
+            </div>`).join('')}
+          </div>`
+        : '';
+
+      caixa.innerHTML = `<div class="trilha">${trilha}</div>${comprovante}`;
+    });
+
+    // ---------- HISTÓRIAS DE QUEM FAZ ----------
+    let pessoasCache = [];
+
+    async function carregarPessoas() {
+      try {
+        pessoasCache = (await (await fetch('/api/pessoas')).json()).pessoas;
+      } catch {
+        return;
+      }
+
+      document.getElementById('pessoasLista').innerHTML = pessoasCache
+        .map((pe, i) => `<button class="circle-item foto" onclick="abrirPessoa(${i})" title="${esc(pe.nome)} · ${esc(pe.papel)}">
+          <span class="circle-ring"><span class="circle-inner">
+            <img src="${esc(pe.foto)}" alt="${esc(pe.papel)} — foto ilustrativa de banco de imagens" loading="lazy" />
+          </span></span>
+          <span class="circle-papel">${esc(pe.papel)}</span>
+          <span class="circle-label">${esc(pe.nome)}</span>
+        </button>`)
+        .join('');
+    }
+
+    function abrirPessoa(i) {
+      const pe = pessoasCache[i];
+      if (!pe) return;
+      document.getElementById('modalFoto').src = pe.foto;
+      document.getElementById('modalFoto').alt = `${pe.papel} — foto ilustrativa de banco de imagens`;
+      document.getElementById('modalNome').textContent = pe.nome;
+      document.getElementById('modalMeta').textContent = `${pe.papel} · ${pe.bairro} · desde ${pe.desde}`;
+      document.getElementById('modalFrase').textContent = `“${pe.frase}”`;
+      document.getElementById('modalCredito').innerHTML =
+        `Foto de banco de imagens (<a href="${esc(pe.fotoFonte)}" target="_blank" rel="noreferrer noopener">Pexels</a>), ` +
+        'não é uma pessoa desta cooperativa. Nome e frase são exemplo.';
+      document.getElementById('modalPessoa').classList.add('show');
+    }
+
+    function fecharPessoa() {
+      document.getElementById('modalPessoa').classList.remove('show');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      fecharPessoa();
+      fecharProduto();
+    });
+
+    // ---------- EMPRESAS PARTICIPANTES ----------
+    async function carregarEmpresas() {
+      let d;
+      try {
+        d = await (await fetch('/api/empresas')).json();
+      } catch {
+        return;
+      }
+
+      document.getElementById('empresasLista').innerHTML = d.empresas
+        .map((e) => `<div class="circle-item" title="${esc(e.nome)} · ${esc(e.segmento)} · ${esc(e.cidade)}">
+          <span class="circle-ring"><span class="circle-inner"><i class="fa-solid ${esc(e.icone)}"></i></span></span>
+          <span class="circle-label">${esc(e.nome)}</span>
+        </div>`)
+        .join('');
+
+      document.getElementById('empresasTabela').innerHTML = d.empresas.length
+        ? `<table class="data-table">
+            <thead><tr><th>Empresa</th><th>Segmento</th><th>Cidade</th><th>Parceira desde</th></tr></thead>
+            <tbody>${d.empresas
+              .map((e) => `<tr>
+                <td><i class="fa-solid ${esc(e.icone)}" style="color:var(--teal);width:16px;"></i> ${esc(e.nome)}</td>
+                <td>${esc(e.segmento)}</td>
+                <td>${esc(e.cidade)}</td>
+                <td>${esc(e.desde)}</td>
+              </tr>`)
+              .join('')}</tbody>
+          </table>`
+        : '<p style="font-size:13px;color:var(--text-muted);">Nenhuma empresa cadastrada.</p>';
+    }
+
+    // ---------- SIMULADOR ----------
+    const CHAT_VAZIO = `<div class="empty-state" style="margin:auto;border:0;background:transparent;">
+      <div class="ico"><i class="fa-solid fa-comment-dots"></i></div>
+      <strong>Envie "Oi" para começar</strong>
+      <p style="font-size:13px;margin-top:6px;">Você passa pelo consentimento LGPD, menu, dúvidas e retirada exatamente como no WhatsApp.</p>
+    </div>`;
+
     function renderizarChat(dados) {
       document.getElementById('chatJidLabel').textContent = `Sessão: ${dados.jid}`;
       const pill = document.getElementById('chatEstadoPill');
@@ -1190,7 +1754,7 @@
 
       const box = document.getElementById('chatMessages');
       if (!dados.mensagens || dados.mensagens.length === 0) {
-        box.innerHTML = `<div class="empty-state" style="margin: auto; background: rgba(255,255,255,0.85);"><div class="emoji">👋</div><strong>Envie "Oi" para iniciar a conversa</strong><p style="font-size: 13px; margin-top: 4px;">Você vai passar pelo consentimento LGPD, menu, dúvidas e retirada exatamente como no WhatsApp.</p></div>`;
+        box.innerHTML = CHAT_VAZIO;
         return;
       }
 
@@ -1199,7 +1763,7 @@
         .map((m) => {
           const rotulo = m.de === 'atendente' ? 'Cooperativa (humano) · ' : m.de === 'bot' ? 'Bot · ' : '';
           const imgHtml = m.imagem ? `<img src="${m.imagem}" alt="Foto enviada" />` : '';
-          return `<div class="bubble bubble-${m.de}">${imgHtml}<div>${formatarTextoWa(m.texto)}</div><div class="bubble-meta"><span>${rotulo}${hora(m.em)}</span></div></div>`;
+          return `<div class="bubble bubble-${m.de}">${imgHtml}<div>${formatarTextoWa(m.texto)}</div><div class="bubble-meta">${rotulo}${hora(m.em)}</div></div>`;
         })
         .join('');
 
@@ -1281,7 +1845,7 @@
       document.getElementById('previewFotoImg').src = '';
     }
 
-    // FILA HUMANA
+    // ---------- FILA HUMANA ----------
     const MOTIVOS = {
       sem_regra_na_base: 'Sem regra na base',
       ia_nao_citou_fonte: 'IA não citou fonte',
@@ -1298,7 +1862,11 @@
       const el = document.getElementById('filaLista');
 
       if (!itens.length) {
-        el.innerHTML = `<div class="empty-state"><div class="emoji">✨</div><strong>Nenhum atendimento nessa visualização</strong><p style="font-size:13px;margin-top:4px;">Quando uma dúvida não tiver regra na base ou o gerador escolher a opção 3, ela aparece aqui.</p></div>`;
+        el.innerHTML = `<div class="empty-state">
+          <div class="ico"><i class="fa-solid fa-inbox"></i></div>
+          <strong>Nenhum atendimento nessa visualização</strong>
+          <p style="font-size:13px;margin-top:6px;">Quando uma dúvida não tiver regra na base, ou o gerador escolher a opção 3, ela aparece aqui.</p>
+        </div>`;
         return;
       }
 
@@ -1306,14 +1874,19 @@
         .map((at) => {
           const motivoTxt = MOTIVOS[at.motivo] || at.motivo;
           const statusPill = at.status === 'aberto'
-            ? `<span class="pill pill-amber">Aberto</span>`
-            : `<span class="pill pill-gray">Encerrado</span>`;
-          const origem = at.jid.endsWith('@web.local') ? 'Simulador Web' : at.jid.replace(/@.*/, '');
+            ? `<span class="pill pill-amber"><i class="fa-solid fa-circle-dot"></i> Aberto</span>`
+            : `<span class="pill pill-gray"><i class="fa-solid fa-circle-check"></i> Encerrado</span>`;
+          const origem = at.jid.endsWith('@web.local') ? 'Simulador web' : at.jid.replace(/@.*/, '');
 
           const threadHtml = at.mensagens
             .map((m) => {
               const quem = m.de === 'gerador' ? 'Gerador' : m.de === 'atendente' ? 'Cooperativa' : 'Bot';
-              return `<div class="thread-msg ${m.de}"><strong>${quem}</strong> <span style="font-size:11px;color:var(--text-soft);">(${hora(m.em)})</span><div style="margin-top:2px;">${formatarTextoWa(m.texto)}</div></div>`;
+              const ico = m.de === 'gerador' ? 'fa-user' : m.de === 'atendente' ? 'fa-headset' : 'fa-robot';
+              return `<div class="thread-msg ${m.de}">
+                <strong><i class="fa-solid ${ico}"></i> ${quem}</strong>
+                <span style="font-size:11px;color:var(--text-soft);">${hora(m.em)}</span>
+                <div style="margin-top:3px;">${formatarTextoWa(m.texto)}</div>
+              </div>`;
             })
             .join('');
 
@@ -1323,9 +1896,11 @@
                 <div class="reply-actions">
                   <label class="checkbox-label">
                     <input type="checkbox" name="encerrar" checked />
-                    Encerrar atendimento e devolver gerador ao menu do bot
+                    Encerrar e devolver o gerador ao menu do bot
                   </label>
-                  <button class="btn btn-primary" type="submit">Enviar resposta</button>
+                  <button class="btn btn-primary" type="submit">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar resposta
+                  </button>
                 </div>
               </form>`
             : '';
@@ -1337,7 +1912,10 @@
                 ${statusPill}
                 <span class="pill pill-blue">${esc(motivoTxt)}</span>
               </div>
-              <span style="font-size:12.5px;color:var(--text-soft);">${esc(origem)} · ${dataHora(at.criadoEm)}</span>
+              <span style="font-size:12.5px;color:var(--text-soft);">
+                <i class="fa-solid fa-${at.jid.endsWith('@web.local') ? 'desktop' : 'mobile-screen'}"></i>
+                ${esc(origem)} · ${dataHora(at.criadoEm)}
+              </span>
             </div>
             <div class="thread">${threadHtml}</div>
             ${replyForm}
@@ -1372,41 +1950,51 @@
       }
     }
 
-    // RETIRADAS
+    // ---------- RETIRADAS ----------
     async function carregarRetiradas() {
       const res = await fetch('/api/retiradas');
       const itens = await res.json();
       const el = document.getElementById('retiradasLista');
 
       if (!itens.length) {
-        el.innerHTML = `<div class="empty-state"><div class="emoji">🚚</div><strong>Nenhum pedido de retirada registrado ainda</strong><p style="font-size:13px;margin-top:4px;">Use o <strong>Simulador do Bot</strong> (opção 2) ou o WhatsApp conectado para criar o primeiro protocolo <code>RT-00001</code>.</p></div>`;
+        el.innerHTML = `<div class="empty-state">
+          <div class="ico"><i class="fa-solid fa-truck"></i></div>
+          <strong>Nenhum pedido de retirada ainda</strong>
+          <p style="font-size:13px;margin-top:6px;">Use o <strong>simulador</strong> (opção 2) ou o WhatsApp conectado para criar o primeiro protocolo <code>RT-00001</code>.</p>
+        </div>`;
         return;
       }
 
       el.innerHTML = itens
         .map((r) => {
-          const origem = r.jid.endsWith('@web.local') ? 'Simulador Web' : r.jid.replace(/@.*/, '');
+          const origem = r.jid.endsWith('@web.local') ? 'Simulador web' : r.jid.replace(/@.*/, '');
           return `<div class="card">
             <div class="item-header">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="proto">${esc(r.protocolo)}</span>
-                <span class="pill pill-amber">Aguardando coordenador</span>
-                <span class="pill pill-gray">${r.classificadoPorIA ? 'Proposto pela IA · confirmado' : 'Escolhido pelo gerador'}</span>
+                <span class="pill pill-amber"><i class="fa-solid fa-hourglass-half"></i> Aguardando coordenador</span>
+                <span class="pill pill-gray">
+                  <i class="fa-solid fa-${r.classificadoPorIA ? 'wand-magic-sparkles' : 'hand-pointer'}"></i>
+                  ${r.classificadoPorIA ? 'Proposto pela IA · confirmado' : 'Escolhido pelo gerador'}
+                </span>
               </div>
-              <span style="font-size:12.5px;color:var(--text-soft);">${esc(origem)} · ${dataHora(r.criadoEm)}</span>
+              <span style="font-size:12.5px;color:var(--text-soft);">
+                <i class="fa-solid fa-${r.jid.endsWith('@web.local') ? 'desktop' : 'mobile-screen'}"></i>
+                ${esc(origem)} · ${dataHora(r.criadoEm)}
+              </span>
             </div>
             <div class="meta-grid">
-              <div class="meta-box"><span>Material</span><strong>${esc(r.tipo)}</strong></div>
-              <div class="meta-box"><span>Volume</span><strong>${esc(r.volume)}</strong></div>
-              <div class="meta-box"><span>Horário</span><strong>${esc(r.janela)}</strong></div>
-              <div class="meta-box"><span>Endereço</span><strong>${esc(r.endereco)}</strong></div>
+              <div class="meta-box"><span><i class="fa-solid fa-box"></i> Material</span><strong>${esc(r.tipo)}</strong></div>
+              <div class="meta-box"><span><i class="fa-solid fa-weight-hanging"></i> Volume</span><strong>${esc(r.volume)}</strong></div>
+              <div class="meta-box"><span><i class="fa-regular fa-clock"></i> Horário</span><strong>${esc(r.janela)}</strong></div>
+              <div class="meta-box"><span><i class="fa-solid fa-location-dot"></i> Endereço</span><strong>${esc(r.endereco)}</strong></div>
             </div>
           </div>`;
         })
         .join('');
     }
 
-    // REGRAS
+    // ---------- REGRAS ----------
     let buscaTimer = null;
     document.getElementById('buscaRegrasInput').addEventListener('input', (e) => {
       clearTimeout(buscaTimer);
@@ -1414,9 +2002,27 @@
     });
 
     function limparBuscaRegras() {
-      const inp = document.getElementById('buscaRegrasInput');
-      inp.value = '';
+      document.getElementById('buscaRegrasInput').value = '';
+      elBusca.value = '';
+      elBuscaForm.classList.remove('filled');
       carregarRegras('');
+    }
+
+    function buscarRegra(termo) {
+      document.getElementById('buscaRegrasInput').value = termo;
+      elBusca.value = termo;
+      elBuscaForm.classList.add('filled');
+      carregarRegras(termo);
+    }
+
+    function renderizarAtalhos(regras) {
+      const el = document.getElementById('regrasAtalhos');
+      el.innerHTML = regras
+        .map((r) => `<button class="circle-item" onclick="buscarRegra('${esc(r.titulo).replace(/'/g, "\\'")}')">
+          <span class="circle-ring"><span class="circle-inner"><i class="fa-solid ${iconeRegra(r)}"></i></span></span>
+          <span class="circle-label">${esc(r.titulo)}</span>
+        </button>`)
+        .join('');
     }
 
     async function carregarRegras(q = '') {
@@ -1425,18 +2031,25 @@
       const dados = await res.json();
       const info = document.getElementById('buscaRegrasInfo');
 
+      if (!dados.busca) renderizarAtalhos(dados.regras);
+
       if (dados.busca) {
         const passa = dados.regras.some((r) => (r.pontos ?? 0) >= state.minRuleScore);
         info.innerHTML = dados.total
-          ? `Encontradas <strong>${dados.total}</strong> regra(s) para "<em>${esc(dados.busca)}</em>". ${passa ? '✅ Atinge pontuação mínima para a IA responder.' : `⚠️ Abaixo da pontuação mínima (${state.minRuleScore}) — iria para a fila humana.`}`
-          : `⚠️ Nenhuma regra encontrada para "<em>${esc(dados.busca)}</em>" — a IA não seria chamada e iria direto para a fila humana.`;
+          ? `Encontradas <strong>${dados.total}</strong> regra(s) para "<em>${esc(dados.busca)}</em>". ${passa
+              ? '<i class="fa-solid fa-circle-check" style="color:var(--teal);"></i> Atinge a pontuação mínima para a IA responder.'
+              : `<i class="fa-solid fa-triangle-exclamation" style="color:var(--amber);"></i> Abaixo da pontuação mínima (${state.minRuleScore}) — iria para a fila humana.`}`
+          : `<i class="fa-solid fa-triangle-exclamation" style="color:var(--amber);"></i> Nenhuma regra para "<em>${esc(dados.busca)}</em>" — a IA não seria chamada e a dúvida iria direto para a fila humana.`;
       } else {
         info.textContent = `Exibindo todas as ${dados.total} regras carregadas de src/rules/regras.json.`;
       }
 
       const el = document.getElementById('regrasLista');
       if (!dados.regras.length) {
-        el.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><div class="emoji">🔎</div><strong>Nenhuma regra corresponde à busca</strong></div>`;
+        el.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">
+          <div class="ico"><i class="fa-solid fa-magnifying-glass"></i></div>
+          <strong>Nenhuma regra corresponde à busca</strong>
+        </div>`;
         return;
       }
 
@@ -1447,24 +2060,32 @@
             : '';
           const tags = (r.palavras || []).map((p) => `<span class="tag">${esc(p)}</span>`).join('');
           return `<div class="card">
-            <div class="item-header" style="margin-bottom:6px;">
+            <div class="item-header" style="margin-bottom:10px;">
               <span class="proto">${esc(r.id)}</span>
               ${scoreBadge}
             </div>
-            <h3 style="font-size:15px;margin-bottom:6px;">${esc(r.titulo)}</h3>
-            <p style="font-size:13.5px;color:var(--text-muted);">${esc(r.texto)}</p>
+            <div class="card-title" style="margin-bottom:7px;">
+              <i class="fa-solid ${iconeRegra(r)}"></i> ${esc(r.titulo)}
+            </div>
+            <p style="font-size:13.3px;color:var(--text-muted);">${esc(r.texto)}</p>
             <div class="rule-tags">${tags}</div>
-            <div class="rule-source"><strong>Fonte:</strong> ${esc(r.fonte)}</div>
+            <div class="rule-source"><i class="fa-solid fa-link"></i> <strong>Fonte:</strong> ${esc(r.fonte)}</div>
           </div>`;
         })
         .join('');
     }
 
-    // Boot + polling
+    // ---------- BOOT ----------
+    window.addEventListener('hashchange', () => mudarAba(location.hash.slice(1)));
+    if (location.hash.slice(1)) mudarAba(location.hash.slice(1));
     carregarEstado();
+    carregarMetricas();
+    carregarPessoas();
+    carregarEmpresas();
     carregarHistoricoSimulador();
     setInterval(() => {
       carregarEstado();
+      if (state.aba === 'visao') carregarMetricas();
       if (state.aba === 'simulador') carregarHistoricoSimulador();
     }, 3000);
   </script>

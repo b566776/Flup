@@ -4,6 +4,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import type { Nucleo } from '../core.js';
+import { parteDoGerador } from '../rastreio.js';
 import { registrarPainelWeb } from '../web/panel.js';
 
 /**
@@ -104,6 +105,48 @@ export function criarServidorMcp(nucleo: Nucleo, whatsapp: Envio): McpServer {
       annotations: { readOnlyHint: true },
     },
     async ({ status }) => json(store.listarRetiradas(status)),
+  );
+
+  server.registerTool(
+    'listar_produtos',
+    {
+      title: 'Listar produtos do marketplace',
+      description: 'Produtos feitos com o material rastreado, com os fardos que entraram em cada um.',
+      annotations: { readOnlyHint: true },
+    },
+    async () => json(store.listarProdutos()),
+  );
+
+  server.registerTool(
+    'rastrear_pedido',
+    {
+      title: 'Rastrear um pedido de retirada',
+      description:
+        'A cadeia de um protocolo: o que o gerador entregou, em que fardo entrou e em que produto virou. ' +
+        'Devolve também quantos quilos dele entraram em cada produto. Só diz o que está registrado: ' +
+        'o que ainda não aconteceu volta como etapa não feita, sem estimativa.',
+      inputSchema: { protocolo: z.string().describe('Protocolo da retirada, ex.: RT-00001') },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ protocolo }) => {
+      const chave = protocolo.trim().toUpperCase();
+      const retirada = store.retirada(chave);
+      if (!retirada) return erro(`Protocolo ${chave} não encontrado.`);
+
+      const lote = retirada.lote ? store.lote(retirada.lote) : undefined;
+      const produtos = lote ? store.produtosDoLote(lote.id) : [];
+      const meuPeso = retirada.pesoKg ?? 0;
+
+      return json({
+        protocolo: chave,
+        retirada,
+        lote: lote ?? null,
+        produtos: produtos.map((p) => {
+          const parte = parteDoGerador(meuPeso, p, (id) => store.lote(id)?.pesoKg);
+          return { id: p.id, nome: p.nome, fabricante: p.fabricante, entradaTotalKg: parte.entradaTotalKg, suaParteKg: parte.suaParteKg };
+        }),
+      });
+    },
   );
 
   server.registerTool(

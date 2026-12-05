@@ -1,0 +1,17 @@
+{
+  "_comentario": "Base de EXEMPLO do protótipo. Troque por empresas reais que assinaram parceria com a cooperativa antes de mostrar a qualquer pessoa de fora.",
+  "empresas": [
+    { "id": "EMP-01", "nome": "Padaria Pão da Quadra", "segmento": "Alimentação", "cidade": "Ceilândia · DF", "desde": "2026-02", "icone": "fa-bread-slice" },
+    { "id": "EMP-02", "nome": "Mercado Bom Preço QNM", "segmento": "Varejo", "cidade": "Ceilândia · DF", "desde": "2026-02", "icone": "fa-cart-shopping" },
+    { "id": "EMP-03", "nome": "Escola Classe 14", "segmento": "Educação", "cidade": "Ceilândia · DF", "desde": "2026-03", "icone": "fa-graduation-cap" },
+    { "id": "EMP-04", "nome": "Restaurante Sabor do Cerrado", "segmento": "Alimentação", "cidade": "Taguatinga · DF", "desde": "2026-04", "icone": "fa-utensils" },
+    { "id": "EMP-05", "nome": "Farmácia Vida Leve", "segmento": "Saúde", "cidade": "Ceilândia · DF", "desde": "2026-05", "icone": "fa-prescription-bottle-medical" },
+    { "id": "EMP-06", "nome": "Condomínio Alvorada", "segmento": "Condomínio", "cidade": "Samambaia · DF", "desde": "2026-06", "icone": "fa-building" },
+    { "id": "EMP-07", "nome": "Gráfica Letra Viva", "segmento": "Gráfica", "cidade": "Taguatinga · DF", "desde": "2026-07", "icone": "fa-print" },
+    { "id": "EMP-08", "nome": "Oficina Roda Boa", "segmento": "Automotivo", "cidade": "Ceilândia · DF", "desde": "2026-08", "icone": "fa-screwdriver-wrench" },
+    { "id": "EMP-09", "nome": "Lanchonete Ponto do Açaí", "segmento": "Alimentação", "cidade": "Ceilândia · DF", "desde": "2026-09", "icone": "fa-ice-cream" },
+    { "id": "EMP-10", "nome": "Papelaria Estrela", "segmento": "Varejo", "cidade": "Samambaia · DF", "desde": "2026-10", "icone": "fa-pen-ruler" },
+    { "id": "EMP-11", "nome": "Academia Corpo Ativo", "segmento": "Serviços", "cidade": "Ceilândia · DF", "desde": "2026-10", "icone": "fa-dumbbell" },
+    { "id": "EMP-12", "nome": "Salão Beleza Natural", "segmento": "Serviços", "cidade": "Ceilândia · DF", "desde": "2026-11", "icone": "fa-scissors" }
+  ]
+}

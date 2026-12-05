@@ -1,0 +1,115 @@
+{
+  "_aviso": "BASE DE EXEMPLO. As fotos vêm do banco de imagens Pexels (licença livre) e NÃO são pessoas desta cooperativa. Os nomes e as frases são fictícios. Antes de mostrar o painel para qualquer pessoa de fora, troque por fotos de catadores reais COM consentimento por escrito, igual ao consentimento que o bot pede ao gerador.",
+  "pessoas": [
+    {
+      "id": "P-01",
+      "nome": "Dona Marlene",
+      "papel": "Catadora",
+      "bairro": "Ceilândia · DF",
+      "desde": "2026-01",
+      "frase": "Antes eu passava em rua que não tinha nada separado. Agora o pessoal já avisa pelo WhatsApp e eu só busco.",
+      "foto": "img/pessoas/5145705.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/5145705/"
+    },
+    {
+      "id": "P-02",
+      "nome": "Rosângela",
+      "papel": "Apoio no WhatsApp",
+      "bairro": "Ceilândia · DF",
+      "desde": "2026-02",
+      "frase": "Quando o bot não acha a regra, cai comigo. Respondo e já aproveito para cadastrar o endereço.",
+      "foto": "img/pessoas/11410843.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/11410843/"
+    },
+    {
+      "id": "P-03",
+      "nome": "Seu Antônio",
+      "papel": "Catador",
+      "bairro": "Samambaia · DF",
+      "desde": "2026-02",
+      "frase": "O que mudou foi saber o que tem no saco antes de chegar. Dá para levar o carrinho certo.",
+      "foto": "img/pessoas/9543399.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/9543399/"
+    },
+    {
+      "id": "P-04",
+      "nome": "Cleide e Jorge",
+      "papel": "Catadores",
+      "bairro": "Taguatinga · DF",
+      "desde": "2026-03",
+      "frase": "A gente trabalha junto. Com a rota no celular, sobra tempo para separar melhor no galpão.",
+      "foto": "img/pessoas/7657001.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/7657001/"
+    },
+    {
+      "id": "P-05",
+      "nome": "Fernanda",
+      "papel": "Apoio no WhatsApp",
+      "bairro": "Ceilândia · DF",
+      "desde": "2026-04",
+      "frase": "Foto de caixa de pizza engordurada é a dúvida que mais chega. Já respondo quase de cor.",
+      "foto": "img/pessoas/9543745.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/9543745/"
+    },
+    {
+      "id": "P-06",
+      "nome": "Grupo da QNM 34",
+      "papel": "Mutirão do bairro",
+      "bairro": "Ceilândia · DF",
+      "desde": "2026-05",
+      "frase": "Marcamos o mutirão no sábado e avisamos a cooperativa pelo mesmo número.",
+      "foto": "img/pessoas/5029855.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/5029855/"
+    },
+    {
+      "id": "P-07",
+      "nome": "Seu Raimundo",
+      "papel": "Catador",
+      "bairro": "Ceilândia · DF",
+      "desde": "2026-06",
+      "frase": "Rejeito molhado é o que estraga a carga. Quando vem separado, o preço do fardo muda.",
+      "foto": "img/pessoas/5029864.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/5029864/"
+    },
+    {
+      "id": "P-08",
+      "nome": "Juliana",
+      "papel": "Coordenação",
+      "bairro": "Ceilândia · DF",
+      "desde": "2026-06",
+      "frase": "Quem decide qual catador atende cada pedido sou eu. O sistema não escolhe por mim.",
+      "foto": "img/pessoas/7656992.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/7656992/"
+    },
+    {
+      "id": "P-09",
+      "nome": "Turma da escola",
+      "papel": "Parceria escolar",
+      "bairro": "Ceilândia · DF",
+      "desde": "2026-08",
+      "frase": "As crianças aprendem a separar e levam a regra para dentro de casa.",
+      "foto": "img/pessoas/5029856.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/5029856/"
+    },
+    {
+      "id": "P-10",
+      "nome": "Equipe do galpão",
+      "papel": "Triagem",
+      "bairro": "Ceilândia · DF",
+      "desde": "2026-09",
+      "frase": "A gente pesa e enfarda. Material limpo rende quase o dobro do sujo.",
+      "foto": "img/pessoas/7475071.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/7475071/"
+    },
+    {
+      "id": "P-11",
+      "nome": "Vizinhança do Condomínio Alvorada",
+      "papel": "Gerador coletivo",
+      "bairro": "Samambaia · DF",
+      "desde": "2026-10",
+      "frase": "Um morador manda a foto pelo WhatsApp e a retirada vale para o prédio inteiro.",
+      "foto": "img/pessoas/7656748.jpg",
+      "fotoFonte": "https://www.pexels.com/photo/7656748/"
+    }
+  ]
+}

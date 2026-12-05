@@ -1,0 +1,122 @@
+{
+  "_aviso": "Catálogo de EXEMPLO. As fotos vêm do Wikimedia Commons sob licença livre (o crédito e a licença de cada uma estão no próprio registro) e ilustram o tipo de produto, não peças desta cooperativa. Os fabricantes são fictícios. O vínculo com os lotes é criado pelo npm run seed.",
+  "produtos": [
+    {
+      "id": "PR-01",
+      "nome": "Banco de praça em madeira plástica",
+      "fabricante": "Urbana Plásticos",
+      "categoria": "Móveis urbanos",
+      "material": "Plástico",
+      "descricao": "Banco para praça feito com perfis de plástico reciclado. Não apodrece, não precisa de pintura e dura mais que madeira no tempo.",
+      "pesoKgPorUnidade": 48,
+      "foto": "img/produtos/banco.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Recycled_Plastic_Bench_in_Hu%C3%A9scar_Street.jpg",
+      "fotoAutor": "Daniel Capilla",
+      "fotoLicenca": "CC BY-SA 4.0"
+    },
+    {
+      "id": "PR-02",
+      "nome": "Perfil de madeira plástica 2m",
+      "fabricante": "Recicla DF Perfis",
+      "categoria": "Construção",
+      "material": "Plástico",
+      "descricao": "Perfil estrutural prensado a partir de plástico misto. Substitui madeira em cercas, decks e bancadas.",
+      "pesoKgPorUnidade": 26,
+      "foto": "img/produtos/prancha.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Tanzania-precious-plastic-plank.jpg",
+      "fotoAutor": "Russs95",
+      "fotoLicenca": "CC BY-SA 4.0"
+    },
+    {
+      "id": "PR-03",
+      "nome": "Tábua de corte reciclada",
+      "fabricante": "Oficina Giro",
+      "categoria": "Utilidades",
+      "material": "Plástico",
+      "descricao": "Tábua de cozinha prensada com polietileno reciclado pós-consumo.",
+      "pesoKgPorUnidade": 2,
+      "foto": "img/produtos/tabua.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Epicurean_Recycled_Plastic_Cutting_Board_(18529551544).jpg",
+      "fotoAutor": "Didriks from Cambridge, MA, USA",
+      "fotoLicenca": "CC BY 2.0"
+    },
+    {
+      "id": "PR-04",
+      "nome": "Granulado PET pós-consumo (saca)",
+      "fabricante": "Recicladora Planalto",
+      "categoria": "Matéria-prima",
+      "material": "Plástico",
+      "descricao": "Saca de granulado lavado e moído, vendida à indústria como matéria-prima. É o produto que mais sai do galpão.",
+      "pesoKgPorUnidade": 25,
+      "foto": "img/produtos/pellets.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Pellets_of_reclycle_ABS.jpg",
+      "fotoAutor": "Amandaprc",
+      "fotoLicenca": "CC BY-SA 4.0"
+    },
+    {
+      "id": "PR-05",
+      "nome": "Regador de 12 garrafas",
+      "fabricante": "Oficina Giro",
+      "categoria": "Jardinagem",
+      "material": "Plástico",
+      "descricao": "Regador moldado a partir de doze garrafas PET. Traz impresso de quantas garrafas foi feito.",
+      "pesoKgPorUnidade": 0.35,
+      "foto": "img/produtos/regador.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Watering_can_made_from_12_recycled_bottles,_Intratuin_Winschoten_(2020)_01.jpg",
+      "fotoAutor": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA ",
+      "fotoLicenca": "CC BY-SA 4.0"
+    },
+    {
+      "id": "PR-06",
+      "nome": "Armação de óculos reciclada",
+      "fabricante": "Ateliê Circular",
+      "categoria": "Acessórios",
+      "material": "Plástico",
+      "descricao": "Armação injetada com resina reciclada. Cada peça usa o equivalente a algumas garrafas pequenas.",
+      "pesoKgPorUnidade": 0.04,
+      "foto": "img/produtos/oculos.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Costa-del-mar-caldera-sunglasses.jpg",
+      "fotoAutor": "Costa Del Mar",
+      "fotoLicenca": "CC BY-SA 4.0"
+    },
+    {
+      "id": "PR-07",
+      "nome": "Muro de garrafas (ecoladrillo)",
+      "fabricante": "Recicla DF Perfis",
+      "categoria": "Construção",
+      "material": "Vidro",
+      "descricao": "Painel de vedação com garrafas inteiras assentadas em argamassa. Usa o vidro que não compensa transportar para a usina.",
+      "pesoKgPorUnidade": 120,
+      "foto": "img/produtos/tijolo.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Ecobloques.jpg",
+      "fotoAutor": "Mgta122001vzla",
+      "fotoLicenca": "CC BY-SA 4.0"
+    },
+    {
+      "id": "PR-08",
+      "nome": "Instrumentos de percussão em metal",
+      "fabricante": "Oficina de Cultura QNM",
+      "categoria": "Cultura",
+      "material": "Metal",
+      "descricao": "Instrumentos feitos com latas e sucata metálica por oficina de cultura do bairro.",
+      "pesoKgPorUnidade": 4,
+      "foto": "img/produtos/instrum.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Instruments_made_from_recycled_metal_(14350937984).jpg",
+      "fotoAutor": "Frank Kovalchek from Anchorage, Alaska, USA",
+      "fotoLicenca": "CC BY 2.0"
+    },
+    {
+      "id": "PR-09",
+      "nome": "Caderno artesanal de papel reciclado",
+      "fabricante": "Oficina Giro",
+      "categoria": "Papelaria",
+      "material": "Papel e papelão",
+      "descricao": "Caderno costurado à mão com papel reciclado na própria cooperativa.",
+      "pesoKgPorUnidade": 0.3,
+      "foto": "img/produtos/caderno.jpg",
+      "fotoFonte": "https://commons.wikimedia.org/wiki/File:Libretas_artesanales.jpg",
+      "fotoAutor": "Paz Salas (Artesana) Flor Orrego (Artesana) Lizett Ojeda Veg",
+      "fotoLicenca": "CC BY-SA 4.0"
+    }
+  ]
+}

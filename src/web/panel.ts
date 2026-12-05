@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import type { Express, Request, Response } from 'express';
+import express, { type Express, type Request, type Response } from 'express';
 import { config } from '../config.js';
 import type { Nucleo } from '../core.js';
 import { atender } from '../flows/gerador.js';
 import type { Envio } from '../mcp/server.js';
+import { parteDoGerador } from '../rastreio.js';
 
 const require = createRequire(import.meta.url);
 const QRCode = require('qrcode-terminal/vendor/QRCode') as new (
@@ -28,6 +29,53 @@ interface MensagemSimulada {
 }
 
 const historicoSimulador = new Map<string, MensagemSimulada[]>();
+
+export interface Empresa {
+  id: string;
+  nome: string;
+  segmento: string;
+  cidade: string;
+  desde: string;
+  icone: string;
+}
+
+/** Empresas parceiras da cooperativa. Base de exemplo até a cooperativa trazer as reais. */
+const empresas: Empresa[] = (() => {
+  try {
+    const arquivo = new URL('../data/empresas.json', import.meta.url);
+    return (JSON.parse(readFileSync(arquivo, 'utf8')) as { empresas: Empresa[] }).empresas;
+  } catch {
+    return [];
+  }
+})();
+
+export interface Pessoa {
+  id: string;
+  nome: string;
+  papel: string;
+  bairro: string;
+  desde: string;
+  frase: string;
+  foto: string;
+  fotoFonte: string;
+}
+
+/** Histórias de catadores e de quem atende no WhatsApp. Fotos de banco de imagens: ver o aviso no JSON. */
+const pessoas: Pessoa[] = (() => {
+  try {
+    const arquivo = new URL('../data/pessoas.json', import.meta.url);
+    return (JSON.parse(readFileSync(arquivo, 'utf8')) as { pessoas: Pessoa[] }).pessoas;
+  } catch {
+    return [];
+  }
+})();
+
+const MESES_CURTOS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+/** Chave AAAA-MM de uma data ISO, sem depender de fuso. */
+function chaveMes(iso: string): string {
+  return String(iso).slice(0, 7);
+}
 
 function ehSimulado(jid: string): boolean {
   return jid.endsWith('@web.local');
@@ -180,6 +228,160 @@ export function registrarPainelWeb(app: Express, nucleo: Nucleo, whatsapp: Envio
       busca: '',
       total: nucleo.base.regras.length,
       regras: nucleo.base.regras.map((r) => ({ ...r, pontos: null })),
+    });
+  });
+
+  // As fotos das histórias moram ao lado do index.html.
+  app.use('/img', express.static(new URL('./img', import.meta.url).pathname, { maxAge: '1h' }));
+
+  app.get('/api/pessoas', (_req: Request, res: Response) => {
+    res.json({ total: pessoas.length, pessoas });
+  });
+
+  app.get('/api/empresas', (_req: Request, res: Response) => {
+    res.json({ total: empresas.length, empresas });
+  });
+
+  app.get('/api/produtos', (_req: Request, res: Response) => {
+    const produtos = nucleo.store.listarProdutos().map((p) => {
+      const lotes = p.lotes.map((id) => nucleo.store.lote(id)).filter((l) => l !== undefined);
+      const protocolos = lotes.flatMap((l) => l.protocolos);
+      return {
+        ...p,
+        totalPedidos: protocolos.length,
+        totalGeradores: new Set(
+          protocolos.map((pr) => nucleo.store.retirada(pr)?.jid).filter((j) => j !== undefined),
+        ).size,
+      };
+    });
+    res.json({ total: produtos.length, produtos });
+  });
+
+  app.get('/api/lotes', (_req: Request, res: Response) => {
+    res.json({ total: nucleo.store.listarLotes().length, lotes: nucleo.store.listarLotes() });
+  });
+
+  /** A cadeia inteira de um protocolo: o que o gerador entregou e no que isso virou. */
+  app.get('/api/rastrear', (req: Request, res: Response) => {
+    const protocolo = String(req.query.protocolo ?? '').trim().toUpperCase();
+    if (!protocolo) {
+      res.status(400).json({ erro: 'Informe o protocolo, ex.: RT-00001.' });
+      return;
+    }
+
+    const retirada = nucleo.store.retirada(protocolo);
+    if (!retirada) {
+      res.status(404).json({ erro: `Protocolo ${protocolo} não encontrado.` });
+      return;
+    }
+
+    const lote = retirada.lote ? nucleo.store.lote(retirada.lote) : undefined;
+    const produtos = lote ? nucleo.store.produtosDoLote(lote.id) : [];
+
+    const meuPeso = retirada.pesoKg ?? 0;
+
+    res.json({
+      protocolo,
+      etapas: [
+        { etapa: 'entregue', titulo: 'Você pediu a retirada', em: retirada.criadoEm, detalhe: `${retirada.tipo} · ${retirada.volume}`, feito: true },
+        { etapa: 'recolhido', titulo: 'A cooperativa recolheu e pesou', em: retirada.concluidaEm ?? null, detalhe: retirada.pesoKg ? `${retirada.pesoKg} kg na balança do galpão` : 'aguardando pesagem', feito: retirada.status === 'concluida' },
+        { etapa: 'enfardado', titulo: 'Entrou no fardo', em: lote?.criadoEm ?? null, detalhe: lote ? `${lote.id} · ${lote.pesoKg} kg de ${lote.material}` : 'ainda não enfardado', feito: Boolean(lote) },
+        { etapa: 'industrializado', titulo: 'Virou matéria-prima', em: lote?.industrializadoEm ?? null, detalhe: lote?.status === 'industrializado' ? 'lote industrializado' : 'aguardando a indústria', feito: lote?.status === 'industrializado' },
+        { etapa: 'produto', titulo: 'Virou produto novo', em: produtos[0]?.criadoEm ?? null, detalhe: produtos.length ? produtos.map((p) => p.nome).join(', ') : 'ainda não', feito: produtos.length > 0 },
+      ],
+      retirada,
+      lote: lote ?? null,
+      produtos: produtos.map((p) => {
+        const parte = parteDoGerador(meuPeso, p, (id) => nucleo.store.lote(id)?.pesoKg);
+        return { ...p, entradaTotalKg: parte.entradaTotalKg, suaParteKg: parte.suaParteKg, suaParteTexto: parte.suaParteTexto };
+      }),
+    });
+  });
+
+  /** Avisa pelo WhatsApp os geradores cujo material virou este produto. É o laço que fecha o ciclo. */
+  app.post('/api/produtos/:id/avisar', async (req: Request, res: Response) => {
+    const produto = nucleo.store.produto(String(req.params.id ?? ''));
+    if (!produto) {
+      res.status(404).json({ erro: 'Produto não encontrado.' });
+      return;
+    }
+
+    const protocolos = produto.lotes.flatMap((id) => nucleo.store.lote(id)?.protocolos ?? []);
+    const porJid = new Map<string, string[]>();
+    for (const pr of protocolos) {
+      const r = nucleo.store.retirada(pr);
+      if (!r) continue;
+      porJid.set(r.jid, [...(porJid.get(r.jid) ?? []), pr]);
+    }
+
+    let enviados = 0;
+    const falhas: string[] = [];
+    for (const [jid, seus] of porJid) {
+      const texto = [
+        `Boa notícia! O material que você separou virou *${produto.nome}*.`,
+        '',
+        `Fabricante: ${produto.fabricante}`,
+        `Seus pedidos neste lote: ${seus.join(', ')}`,
+        '',
+        'Obrigado por separar direito — é isso que faz o material valer.',
+      ].join('\n');
+
+      if (ehSimulado(jid)) {
+        obterHistorico(jid).push({ de: 'bot', texto, em: new Date().toISOString() });
+        enviados++;
+        continue;
+      }
+      try {
+        await whatsapp.enviar(jid, texto);
+        enviados++;
+      } catch (e) {
+        falhas.push(`${jid}: ${(e as Error).message}`);
+      }
+    }
+
+    res.json({ produto: produto.id, geradores: porJid.size, enviados, falhas });
+  });
+
+  app.get('/api/metricas', (_req: Request, res: Response) => {
+    const retiradas = nucleo.store.listarRetiradas();
+    const atendimentos = nucleo.store.listarAtendimentos();
+
+    const porMesRetirada = new Map<string, number>();
+    for (const r of retiradas) porMesRetirada.set(chaveMes(r.criadoEm), (porMesRetirada.get(chaveMes(r.criadoEm)) ?? 0) + 1);
+    const porMesAtendimento = new Map<string, number>();
+    for (const a of atendimentos) porMesAtendimento.set(chaveMes(a.criadoEm), (porMesAtendimento.get(chaveMes(a.criadoEm)) ?? 0) + 1);
+
+    // Janela fixa de 12 meses terminando no mês corrente.
+    const hoje = new Date();
+    const serie = [];
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+      const mes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      serie.push({
+        mes,
+        rotulo: MESES_CURTOS[d.getMonth()],
+        ano: d.getFullYear(),
+        retiradas: porMesRetirada.get(mes) ?? 0,
+        atendimentos: porMesAtendimento.get(mes) ?? 0,
+        atual: i === 0,
+      });
+    }
+
+    const mesCorrente = serie[serie.length - 1]!;
+    const porMaterial = new Map<string, number>();
+    for (const r of retiradas) porMaterial.set(r.tipo, (porMaterial.get(r.tipo) ?? 0) + 1);
+
+    res.json({
+      totalRetiradas: retiradas.length,
+      totalAtendimentos: atendimentos.length,
+      totalEmpresas: empresas.length,
+      geradoresAtendidos: new Set([...retiradas.map((r) => r.jid), ...atendimentos.map((a) => a.jid)]).size,
+      mesAtual: { retiradas: mesCorrente.retiradas, atendimentos: mesCorrente.atendimentos, rotulo: mesCorrente.rotulo },
+      serie,
+      porMaterial: [...porMaterial.entries()]
+        .map(([tipo, total]) => ({ tipo, total }))
+        .sort((a, b) => b.total - a.total),
+      atualizadoEm: new Date().toISOString(),
     });
   });
 

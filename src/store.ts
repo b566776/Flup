@@ -67,12 +67,54 @@ export interface Retirada {
   /** O coordenador da cooperativa decide quem vai buscar. Ninguém mais muda esse status. */
   status: 'aguardando_coordenador' | 'atribuida' | 'concluida' | 'cancelada';
   criadoEm: string;
+  /** Quando o catador recolheu e o galpão pesou. Só existe depois de concluída. */
+  concluidaEm?: string;
+  /** Pesado na balança do galpão quando o material chega. Não é estimado pela foto nem pelo volume. */
+  pesoKg?: number;
+  /** Lote em que este material foi enfardado, se já foi. */
+  lote?: string;
+}
+
+/** Fardo que a cooperativa monta juntando várias retiradas do mesmo material. */
+export interface Lote {
+  id: string;
+  material: TipoMaterial;
+  pesoKg: number;
+  /** Protocolos das retiradas que entraram neste fardo. */
+  protocolos: string[];
+  cooperativa: string;
+  status: 'em_triagem' | 'enfardado' | 'vendido' | 'industrializado';
+  /** Quando o fardo fechou. Depois da última retirada que entrou nele. */
+  criadoEm: string;
+  /** Quando a indústria transformou o fardo. Só existe no status industrializado. */
+  industrializadoEm?: string;
+}
+
+/** Produto feito com material rastreado, exibido no marketplace. */
+export interface Produto {
+  id: string;
+  nome: string;
+  fabricante: string;
+  categoria: string;
+  material: TipoMaterial;
+  descricao: string;
+  foto: string;
+  fotoFonte: string;
+  fotoAutor: string;
+  fotoLicenca: string;
+  /** Lotes que viraram este produto. É daqui que sai a rastreabilidade até o gerador. */
+  lotes: string[];
+  pesoKgUsado: number;
+  unidades: number;
+  criadoEm: string;
 }
 
 interface Dados {
   contatos: Record<string, Contato>;
   atendimentos: Atendimento[];
   retiradas: Retirada[];
+  lotes: Lote[];
+  produtos: Produto[];
   sequencia: { atendimento: number; retirada: number };
 }
 
@@ -80,6 +122,8 @@ const vazio = (): Dados => ({
   contatos: {},
   atendimentos: [],
   retiradas: [],
+  lotes: [],
+  produtos: [],
   sequencia: { atendimento: 0, retirada: 0 },
 });
 
@@ -88,13 +132,18 @@ const agora = () => new Date().toISOString();
 export class Store {
   private dados: Dados;
   private timer: NodeJS.Timeout | null = null;
+  /** Só grava se este processo mudou algo. Um processo ocioso não sobrescreve o arquivo. */
+  private sujo = false;
 
   /** arquivo = null mantém tudo só em memória (usado nos testes). */
   constructor(private arquivo: string | null) {
-    this.dados = arquivo && existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, 'utf8')) as Dados) : vazio();
+    const lido = arquivo && existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, 'utf8')) as Partial<Dados>) : {};
+    // Banco gravado antes de lotes e produtos existirem continua abrindo.
+    this.dados = { ...vazio(), ...lido };
   }
 
   private salvar(): void {
+    this.sujo = true;
     if (!this.arquivo || this.timer) return;
     this.timer = setTimeout(() => this.gravarAgora(), 200);
   }
@@ -102,11 +151,12 @@ export class Store {
   gravarAgora(): void {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    if (!this.arquivo) return;
+    if (!this.arquivo || !this.sujo) return;
     mkdirSync(dirname(this.arquivo), { recursive: true });
     const tmp = `${this.arquivo}.tmp`;
     writeFileSync(tmp, JSON.stringify(this.dados, null, 2));
     renameSync(tmp, this.arquivo);
+    this.sujo = false;
   }
 
   contato(jid: string): Contato {
@@ -173,5 +223,30 @@ export class Store {
 
   listarRetiradas(status?: Retirada['status']): Retirada[] {
     return this.dados.retiradas.filter((r) => !status || r.status === status);
+  }
+
+  retirada(protocolo: string): Retirada | undefined {
+    return this.dados.retiradas.find((r) => r.protocolo === protocolo);
+  }
+
+  listarLotes(): Lote[] {
+    return this.dados.lotes;
+  }
+
+  lote(id: string): Lote | undefined {
+    return this.dados.lotes.find((l) => l.id === id);
+  }
+
+  listarProdutos(): Produto[] {
+    return this.dados.produtos;
+  }
+
+  produto(id: string): Produto | undefined {
+    return this.dados.produtos.find((p) => p.id === id);
+  }
+
+  /** Produtos que usaram um lote. É o elo que fecha o ciclo para o gerador. */
+  produtosDoLote(loteId: string): Produto[] {
+    return this.dados.produtos.filter((p) => p.lotes.includes(loteId));
   }
 }

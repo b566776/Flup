@@ -28,9 +28,89 @@ cp .env.example .env     # preencha LLM_API_KEY e troque MCP_TOKEN
 npm start                # mostra o QR no terminal
 ```
 
+Com o processo no ar, o painel abre em **http://localhost:3333** e o QR aparece lá também, não só no terminal.
+
 No celular: **Aparelhos conectados > Conectar aparelho** e leia o QR. A sessão fica em `data/auth`. Para trocar de número, apague essa pasta.
 
 A IA usa qualquer API compatível com OpenAI (OpenAI, OpenRouter, Groq, Ollama...). Basta mudar `LLM_BASE_URL` e os modelos no `.env`. O áudio é transcrito pelo endpoint `/audio/transcriptions`.
+
+## Painel web
+
+Sobe junto com o bot, na mesma porta do MCP: **http://localhost:3333**. São sete telas.
+
+| Tela | Para que serve |
+| --- | --- |
+| Visão geral | Total de pedidos, gráfico dos últimos 12 meses, números do mês e as empresas participantes |
+| Simulador | Conversa com o bot pelo navegador, sem celular: texto e foto, do consentimento ao protocolo |
+| Fila humana | Atendimentos que a IA não respondeu. Dá para responder e encerrar por ali |
+| Retiradas | Pedidos com tipo, volume, endereço, janela e status |
+| Regras | A base inteira e um campo para testar a busca e ver a pontuação de cada regra |
+| Marketplace | O que o material virou, e o rastreio de um protocolo do pedido até o produto |
+| Configurações | QR do WhatsApp, modelo de IA, porta do MCP e a lista de empresas parceiras |
+
+A visão geral tem ainda duas fileiras de círculos: **Histórias de quem faz** (catadores e quem atende no WhatsApp, cada um abre um card com a história) e **Empresas participantes**. Ambas são base de exemplo — veja o aviso sobre as fotos mais abaixo.
+
+O gráfico conta **pedidos de retirada por mês**, que é o que o núcleo mede hoje — não há peso em kg porque o volume é informado por faixa (`até 2 sacos`, `3 a 5 sacos`...), não pesado. O mês corrente aparece em outra cor por estar em andamento, e o botão **Ver os números em tabela** mostra a mesma série em texto.
+
+Cada aba tem endereço próprio (`#visao`, `#simulador`, `#fila`, `#retiradas`, `#regras`, `#mercado`, `#config`), então dá para abrir direto numa tela e recarregar sem perder o lugar. Os ícones vêm do **Font Awesome por CDN**: sem internet o painel funciona igual, só fica sem os ícones.
+
+O **simulador** é o jeito de testar o fluxo inteiro sem parear um celular e sem gastar chave de IA: as sessões dele usam o sufixo `@web.local`, ficam só na memória do processo e nunca saem pelo WhatsApp. Uma resposta da fila humana para uma sessão dessas aparece no próprio simulador; para um número real, vai pelo WhatsApp.
+
+Sem `LLM_API_KEY`, o bot conecta e o simulador funciona: toda dúvida cai na fila humana, que é o comportamento esperado quando não há fonte.
+
+### Marketplace circular e rastreabilidade
+
+Fecha o ciclo: o material que o gerador separou tem um destino que ele consegue conferir.
+
+A cadeia tem três elos no banco, e cada um guarda a data do seu próprio passo:
+
+```
+Retirada (RT-00001)  →  Lote / fardo (LT-0003)  →  Produto (PR-09)
+  criadoEm              criadoEm                   criadoEm
+  concluidaEm           industrializadoEm
+  pesoKg
+```
+
+- **`pesoKg` é peso de balança do galpão**, não estimativa pela foto nem pelo volume. Uma retirada que ainda aguarda o coordenador não tem peso: ninguém pesou.
+- O **fardo** junta as retiradas do mesmo material no mesmo mês, do jeito que a cooperativa enfarda. É o elo que as tags RFID do projeto maior substituiriam.
+- O **produto** aponta para os fardos que entraram nele, e por eles chega de volta aos protocolos e aos geradores.
+
+`GET /api/rastrear?protocolo=RT-00001` devolve as cinco etapas da trilha e o **comprovante de contribuição**. A conta do comprovante está isolada em [`src/rastreio.ts`](src/rastreio.ts) e tem teste próprio, porque é uma afirmação feita a um cidadão:
+
+- a fração é sobre **todo** o material que entrou no produto, não sobre um fardo só — dividir por um fardo inflaria a fatia de quem entregou;
+- ninguém aparece contribuindo com **mais quilos do que entregou**, mesmo se o cadastro do produto disser que consumiu mais material do que entrou nos fardos;
+- sem peso na balança não há comprovante.
+
+`POST /api/produtos/:id/avisar` manda pelo WhatsApp, para cada gerador daquele produto, a mensagem de que o material dele virou aquele item. O botão **Avisar os geradores** fica dentro do card do produto. Sem WhatsApp pareado, o endpoint responde com as falhas em vez de fingir que enviou.
+
+> O catálogo de produtos (`src/data/produtos.json`) é **exemplo**, e as fotos vêm do Wikimedia Commons sob CC BY ou CC BY-SA — não são peças desta cooperativa. Cada card mostra autor, licença e link dentro do modal. Troque por produtos e fotos reais antes de mostrar o painel para alguém de fora.
+
+> **Antes de usar com gente de verdade:** o painel não tem senha, e o processo escuta em todas as interfaces da máquina, não só em `localhost`. Quem alcançar a porta 3333 na rede lê a fila (telefone e endereço dos geradores) e responde pelo número da cooperativa. Em demonstração, use uma rede em que você confia; antes de atender de verdade, ponha o painel atrás de autenticação ou escute só em `127.0.0.1`. O `/mcp` na mesma porta já exige `MCP_TOKEN`; o painel não.
+
+## Dados de exemplo para demonstrar
+
+O painel vazio não mostra nada. Para encher com um ano de movimento fictício, **com o servidor parado**:
+
+```bash
+# pare o servidor primeiro
+npm run seed            # recusa se data/db.json já existir
+npm run seed -- --force # sobrescreve
+npm start               # suba de novo
+```
+
+A ordem importa: o servidor carrega o banco inteiro na memória ao subir e o regrava ao sair, inclusive no `Ctrl+C`. Semear com ele no ar não adianta — ao parar, ele despeja o estado antigo por cima do seed. O `npm run seed` detecta um servidor na porta do MCP e recusa rodar, justamente para isso não acontecer.
+
+São 12 contatos com sufixo `@exemplo.local`, cerca de 130 retiradas distribuídas em 12 meses, as dúvidas que foram para a fila e a cadeia inteira montada em cima disso: uns 50 fardos e os 9 produtos do catálogo, com datas que respeitam a ordem dos passos (o fardo fecha depois da coleta, a indústria vem semanas depois, o produto depois dela). **Nada disso vai para o WhatsApp** — são registros no JSON local, só para o painel ter o que mostrar. O gerador é determinístico: o mesmo comando sai igual toda vez. Apague `data/db.json` para zerar antes de atender gente de verdade.
+
+As **empresas participantes** ficam em `src/data/empresas.json`, e também são exemplo. Troque pelas que de fato assinaram parceria antes de mostrar o painel para alguém de fora.
+
+### Histórias de quem faz
+
+A fileira de fotos na visão geral vem de `src/data/pessoas.json`, com as imagens em `src/web/img/pessoas/`. Clicar numa foto abre a história: papel, bairro, desde quando e uma frase.
+
+> **As fotos são de banco de imagens** ([Pexels](https://www.pexels.com/license/), licença livre) e **não são pessoas desta cooperativa**. Os nomes e as frases são fictícios. O painel diz isso em dois lugares — uma etiqueta ao lado do título da seção e o crédito dentro de cada história — justamente para ninguém confundir com depoimento real.
+>
+> Para o piloto, troque por fotos de catadores de verdade **com consentimento por escrito**. O núcleo pede consentimento LGPD ao gerador antes de guardar o telefone dele; usar a imagem e a história de um catador sem o mesmo cuidado seria incoerente com o próprio desenho do produto.
 
 ## Servidor MCP
 
@@ -43,6 +123,8 @@ A IA usa qualquer API compatível com OpenAI (OpenAI, OpenRouter, Groq, Ollama..
 | `listar_fila_humana` | Atendimentos que a IA não respondeu ou que pediram uma pessoa |
 | `responder_fila_humana` | Envia a resposta da cooperativa pelo WhatsApp. `encerrar: true` devolve o gerador ao bot |
 | `listar_retiradas` | Pedidos de retirada e status |
+| `listar_produtos` | Produtos do marketplace e os fardos que entraram em cada um |
+| `rastrear_pedido` | A cadeia de um protocolo: retirada → fardo → produto, com os quilos do gerador |
 | `status_whatsapp` | Se o número está conectado |
 
 Exemplo de configuração em um cliente MCP que aceita HTTP:
@@ -68,6 +150,7 @@ Exemplo de configuração em um cliente MCP que aceita HTTP:
 ```
 src/
   index.ts              liga WhatsApp, atendimento e MCP
+  config.ts             lê o .env
   core.ts               peças compartilhadas (store, regras, IA)
   whatsapp/connection.ts  Baileys: QR, reconexão, leitura de texto/áudio/foto
   flows/gerador.ts      conversa do gerador (máquina de estados)
@@ -75,8 +158,16 @@ src/
   ai/classify.ts        classificação do material pela foto
   ai/llm.ts             cliente de API compatível com OpenAI
   rules/                base de regras e busca
-  mcp/server.ts         servidor MCP
+  data/empresas.json    empresas parceiras (base de exemplo)
+  data/pessoas.json     histórias de catadores e atendentes (base de exemplo)
+  data/produtos.json    catálogo do marketplace (base de exemplo)
+  web/img/pessoas/      fotos das histórias (banco de imagens)
+  web/img/produtos/     fotos dos produtos (Wikimedia Commons, CC BY / CC BY-SA)
+  rastreio.ts           rateio do comprovante de contribuição
+  mcp/server.ts         servidor MCP e HTTP (serve o painel na mesma porta)
+  web/                  painel do coordenador e simulador de atendimento
   store.ts              dados em JSON (data/db.json)
+scripts/seed.ts         popula data/db.json com dados de exemplo
 test/                   testes da regra de fonte e do fluxo
 ```
 
@@ -84,4 +175,6 @@ test/                   testes da regra de fonte e do fluxo
 
 ## Fora deste núcleo (próximos passos)
 
-Fluxo do catador, painel do coordenador com a decisão de distribuição, comprovante em PDF e extrato por catador.
+Fluxo do catador, a decisão de distribuição no painel (hoje a retirada para em `aguardando_coordenador` e ninguém atribui), autenticação do painel, comprovante em PDF e extrato por catador.
+
+Da especificação maior do Flup, ainda fora daqui: leitura de QR e código de barras pelo celular, geolocalização da coleta, indicadores ESG por empresa e por condomínio, e uma opção no menu do bot para o gerador perguntar pelo WhatsApp o que o material dele virou (hoje o rastreio só existe no painel).
